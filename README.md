@@ -7,6 +7,8 @@
 **242,049,024 unique faces, one for every name.**<br/>
 Free, open source avatars for your apps.
 
+**[Try it live → ink-folk.vercel.app](https://ink-folk.vercel.app)**
+
 <img src="docs/media/faces/nora.svg" width="64" alt="" />
 <img src="docs/media/faces/kai.svg" width="64" alt="" />
 <img src="docs/media/faces/amir.svg" width="64" alt="" />
@@ -42,7 +44,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000 and type a name.
+Open http://localhost:3000 and type a name, or skip setup and use [ink-folk.vercel.app](https://ink-folk.vercel.app).
 
 | Page | What it does |
 | --- | --- |
@@ -56,8 +58,10 @@ Open http://localhost:3000 and type a name.
 ## Use it in HTML
 
 ```html
-<img src="http://localhost:3000/api/v1/folk/svg?seed=Nora" width="64" height="64" alt="Nora" />
+<img src="https://ink-folk.vercel.app/api/v1/folk/svg?seed=Nora" width="64" height="64" alt="Nora" />
 ```
+
+<img src="https://ink-folk.vercel.app/api/v1/folk/svg?seed=Nora" width="48" alt="Nora" /> <img src="https://ink-folk.vercel.app/api/v1/ink/svg?seed=Nora" width="48" alt="Nora in Ink" /> ← that line, live, for `Nora` in both styles.
 
 ```
 /api/v1/{style}/{format}?seed=...
@@ -89,11 +93,11 @@ const svg = createAvatar({ style: "folk", seed: "Nora", traits: { glasses: "roun
 
 ## Use it from your AI assistant (MCP)
 
-Run the app, then point your client at the HTTP endpoint:
+Point your client at the hosted endpoint (or your own copy):
 
 ```toml
 [mcp_servers.inkfolk]
-url = "http://localhost:3000/api/mcp"
+url = "https://ink-folk.vercel.app/api/mcp"
 ```
 
 Or run it over stdio, without the web app:

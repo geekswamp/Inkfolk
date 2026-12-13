@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <Script
           src="https://coolanalytics.dev/hb.js"
-          data-site="089ec1cd3d349ec3d471ffdf"
+          data-site="fe35166cb85a6de409c1bd46"
           strategy="afterInteractive"
         />
       </body>
