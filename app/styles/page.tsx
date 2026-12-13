@@ -1,64 +1,112 @@
 "use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { playPath, styles } from "@/lib/generate";
-import { Graphic, Site } from "@/components/site";
+import { Graphic, Seed, Site, examples } from "@/components/site";
+import css from "./styles.module.css";
 
-const seeds = ["Nora", "Kai", "Aria", "Leo", "Maya", "Sam", "Cleo", "Amir"];
-export default function Gallery() {
+const features = {
+  hair: "hairstyles",
+  glasses: "eyewear options",
+  mouth: "expressions",
+  extra: "extras",
+};
+
+export default function Styles() {
+  const [name, setName] = useState("Nora");
+  const seed = name.trim() || "Nora";
+  const index = examples.indexOf(seed);
+  const left =
+    index < 0
+      ? examples[0]
+      : examples[(index + examples.length - 1) % examples.length];
+  const right =
+    index < 0 ? examples[1] : examples[(index + 1) % examples.length];
+
   return (
-    <Site>
-      <div className="wide inner-page styles-page">
-        <h1>Avatar styles</h1>
-        <p className="lede">
-          Two hand-drawn styles that share the same traits. A name always gets
-          the same face, so you can switch styles any time.
-        </p>
-        <div className="style-features">
-          {styles.map((style) => (
-            <article key={style.id} className="style-feature">
-              <Link
-                href={"/styles/" + style.id}
-                className="style-feature-art"
-                aria-label={"See " + style.name + " variations"}
+    <Site settings={{ seed, style: "folk" }}>
+      <div className="wide page-body">
+        <div className="page-top">
+          <div>
+            <h1>Avatar styles</h1>
+            <p>Try the same name in color and ink.</p>
+          </div>
+          <div className={css.seed}>
+            <Seed value={name} set={setName} />
+          </div>
+        </div>
+        <div className={css.pair}>
+          {styles.map((style) => {
+            const options = {
+              style: style.id,
+              seed,
+              shape: "rounded",
+            } as const;
+            const details =
+              "/styles/" + style.id + "?seed=" + encodeURIComponent(seed);
+            const side = (other: string) => (
+              <button
+                type="button"
+                onClick={() => setName(other)}
+                aria-label={"Compare " + other + " in both styles"}
+                title={other}
               >
-                {seeds.map((seed) => (
-                  <Graphic
-                    key={seed}
-                    options={{
-                      style: style.id,
-                      seed,
-                      shape: "rounded",
-                      motion: false,
-                    }}
-                  />
-                ))}
-              </Link>
-              <div className="style-feature-body">
-                <h2>{style.name}</h2>
-                <p>{style.description}</p>
-                <ul>
-                  {Object.entries(style.options).map(([key, values]) => (
-                    <li key={key}>
-                      <b>{values.length}</b> {key}
-                    </li>
-                  ))}
-                  <li>{style.license} license</li>
-                </ul>
-                <div className="style-feature-actions">
-                  <Link className="act primary" href={"/styles/" + style.id}>
-                    Explore <ArrowRight size={16} />
-                  </Link>
+                <Graphic options={{ ...options, seed: other, motion: false }} />
+              </button>
+            );
+            return (
+              <article key={style.id}>
+                <div className={css.scene} data-style={style.id}>
+                  {side(left)}
                   <Link
-                    className="act secondary"
-                    href={playPath({ style: style.id, seed: "Nora" })}
+                    href={details}
+                    aria-label={
+                      "Explore " + style.name + " variations for " + seed
+                    }
                   >
-                    Playground <ArrowUpRight size={16} />
+                    <Graphic
+                      options={options}
+                      alt={seed + " in " + style.name}
+                    />
+                  </Link>
+                  {side(right)}
+                </div>
+                <div className={css.info}>
+                  <div>
+                    <h2>
+                      <Link href={details}>
+                        {style.name} <ArrowRight size={19} />
+                      </Link>
+                    </h2>
+                    <p>
+                      {style.id === "folk"
+                        ? "Full-color portraits."
+                        : "Black ink on colored paper."}
+                    </p>
+                  </div>
+                  <Link
+                    className={"act secondary " + css.edit}
+                    href={playPath(options)}
+                    aria-label={"Open " + style.name + " in Playground"}
+                  >
+                    Playground <ArrowUpRight size={15} />
                   </Link>
                 </div>
-              </div>
-            </article>
+              </article>
+            );
+          })}
+        </div>
+        <div className={css.traits}>
+          {Object.entries(features).map(([key, label]) => (
+            <span key={key}>
+              <strong>{styles[0].options[key].length}</strong> {label}
+            </span>
           ))}
+          <a href="/license.txt">
+            MIT license <ArrowUpRight size={14} />
+          </a>
         </div>
       </div>
     </Site>

@@ -440,7 +440,7 @@ export function portrait(roll: Dice, t: Traits, ink = false) {
   );
 }
 
-// How many distinct portraits the traits and palettes can produce.
+// Theoretical combinations of selected traits and palette slots. Some overlap visually.
 export function faceCount() {
   const o = humanOptions;
   const folk =

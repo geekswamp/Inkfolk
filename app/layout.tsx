@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "@fontsource/cascadia-code/400.css";
 import "./globals.css";
 import "./site.css";
@@ -11,7 +12,14 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script
+          src="https://coolanalytics.dev/hb.js"
+          data-site="089ec1cd3d349ec3d471ffdf"
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   );
 }

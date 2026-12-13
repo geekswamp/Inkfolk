@@ -136,7 +136,7 @@ export default function Hero({
         <span className="hero-logo" />
         <h1>Inkfolk</h1>
         <p>
-          <Count /> unique faces, one for every name.{" "}
+          <Count /> estimated trait combinations.{" "}
           <span>Free avatars for your apps.</span>
         </p>
         <form

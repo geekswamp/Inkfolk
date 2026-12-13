@@ -19,5 +19,12 @@ export default async function Page({
     initial = { style: "folk", seed: "Nora" };
     error = e instanceof Error ? e.message : "Invalid settings";
   }
-  return <Playground key={query.toString()} initial={initial} error={error} />;
+  return (
+    <Playground
+      key={query.toString()}
+      initial={initial}
+      initialFormat={query.get("format") === "png" ? "png" : "svg"}
+      error={error}
+    />
+  );
 }
