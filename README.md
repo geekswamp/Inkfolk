@@ -72,10 +72,13 @@ Open http://localhost:3000 and type a name, or skip setup and use [ink-folk.verc
 | `style` | `folk`, `ink` |
 | `format` | `svg`, `png`, `json` |
 | `seed` | any name or ID |
+| `gender` | `feminine`, `masculine` (leave out for any) |
 | `shape` | `circle`, `rounded`, `square` |
 | traits | for example `hair=bun`, `glasses=round` (full list at `/api/styles`) |
 
 SVGs can animate and respect reduced motion. Add `download=1` to download the file.
+
+Faces are frozen per version: a name that gives a face today gives the same face forever on `/api/v1`. A test (`tests/faces.test.mjs`) checks this on every change.
 
 > Tip: use an opaque ID (like a user ID) as the seed instead of an email address.
 
@@ -133,6 +136,6 @@ The artwork lives in `lib/illustrations.ts`, and rendering starts in `lib/genera
 
 ## License
 
-MIT. Folks and Ink are original Inkfolk artwork. Seed hashing uses the bundled Winkfold library (`packages/avatars`), which keeps its own MIT license. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+MIT. Folks and Ink are original Inkfolk artwork. See [LICENSE](LICENSE).
 
 <div align="center"><sub>If Inkfolk made you smile, a ⭐ helps a lot.</sub></div>

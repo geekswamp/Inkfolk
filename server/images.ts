@@ -42,7 +42,9 @@ export function serveImage(request: Request, style: string, format: string) {
     const headers = new Headers({
       ...common,
       ETag: etag,
-      "Cache-Control": "public, max-age=3600",
+      // v1 faces never change, so the CDN can keep each one for a year
+      // and browsers for a week. Repeat requests never reach the server.
+      "Cache-Control": "public, max-age=604800, s-maxage=31536000, immutable",
       "Content-Type":
         format === "svg" ? "image/svg+xml; charset=utf-8" : "image/png",
       "Content-Security-Policy":
@@ -51,7 +53,7 @@ export function serveImage(request: Request, style: string, format: string) {
     if (q.get("download") === "1")
       headers.set(
         "Content-Disposition",
-        `attachment; filename="oddfolk-${style}.${format}"`,
+        `attachment; filename="inkfolk-${style}.${format}"`,
       );
     return new Response(
       request.headers.get("if-none-match") === etag ? null : body,

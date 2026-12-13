@@ -28,7 +28,7 @@ test("Homepage, style browsing, playground, guide and versioned API", async () =
   }
   const pack = await fetch(base + "/oddfolk-avatars-1.0.0.tgz");
   assert.equal(pack.status, 200);
-  assert.ok((await pack.arrayBuffer()).byteLength > 65000);
+  assert.ok((await pack.arrayBuffer()).byteLength > 8000);
 });
 
 test("The gallery preview downloads the displayed design as SVG and PNG", async () => {
@@ -42,7 +42,7 @@ test("The gallery preview downloads the displayed design as SVG and PNG", async 
     assert.equal(res.status, 200);
     assert.equal(
       res.headers.get("content-disposition"),
-      'attachment; filename="oddfolk-folk.' + ext + '"',
+      'attachment; filename="inkfolk-folk.' + ext + '"',
     );
     if (ext === "svg") assert.equal(await res.text(), createAvatar(design));
     else

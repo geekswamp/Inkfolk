@@ -1,6 +1,6 @@
 // All art uses the same 160-unit coordinate system. Each characteristic is
 // derived independently so changing one option never re-rolls the other parts.
-import { hashSeed } from "@winkfold/avatars/core";
+import { hashSeed } from "./hash.ts";
 export type Traits = Record<string, string>;
 const black = "#181622",
   cream = "#fffaf2",
@@ -97,6 +97,7 @@ const repeat = (n: number, f: (i: number) => string) =>
 const blink = (content: string) => `<g class="of-blink">${content}</g>`;
 
 export const humanOptions = {
+  gender: ["feminine", "masculine"],
   hair: [
     "waves",
     "curls",
@@ -119,8 +120,20 @@ export const humanOptions = {
 };
 const pick = (roll: Dice, t: Traits, key: string, choices: string[]) =>
   t[key] ?? choices[roll(key, choices.length)];
+// Gender narrows what "auto" can pick. Leaving it out keeps every face as before.
+const byGender: Record<string, { hair: string[]; extra: string[] }> = {
+  feminine: {
+    hair: ["waves", "bob", "bun", "long", "coils", "scarf", "ponytail", "afro"],
+    extra: humanOptions.extra,
+  },
+  masculine: {
+    hair: ["crop", "spiky", "mohawk", "bald", "beanie", "curls"],
+    extra: ["none", "headphones", "sparkle"],
+  },
+};
 export function portrait(roll: Dice, t: Traits, ink = false) {
-  const hair = pick(roll, t, "hair", humanOptions.hair);
+  const look = byGender[t.gender ?? ""];
+  const hair = pick(roll, t, "hair", look ? look.hair : humanOptions.hair);
   const glasses =
     t.glasses ??
     (roll("specs", 5) < 2
@@ -129,7 +142,9 @@ export function portrait(roll: Dice, t: Traits, ink = false) {
   const mouth = pick(roll, t, "mouth", humanOptions.mouth);
   const extra =
     t.extra ??
-    (roll("extras", 3) ? "none" : pick(roll, t, "extra", humanOptions.extra));
+    (roll("extras", 3)
+      ? "none"
+      : pick(roll, t, "extra", look ? look.extra : humanOptions.extra));
   const skin = ink ? white : skins[roll("skin", skins.length)],
     h = ink ? black : hairs[roll("hairColor", hairs.length)],
     shirt = ink
@@ -371,12 +386,20 @@ export function portrait(roll: Dice, t: Traits, ink = false) {
         ),
       ),
   };
-  const earring =
-    roll("ear", 3) === 0
-      ? reflect(dot(42, 96, 4.2, ink ? white : "#ffd43f", 1.7))
-      : "";
+  const earring = (
+    t.gender === "feminine"
+      ? roll("ear", 2) === 0
+      : t.gender === "masculine"
+        ? roll("ear", 6) === 0
+        : roll("ear", 3) === 0
+  )
+    ? reflect(dot(42, 96, 4.2, ink ? white : "#ffd43f", 1.7))
+    : "";
   const beard =
-    roll("beard", 4) === 0 &&
+    t.gender !== "feminine" &&
+    (t.gender === "masculine"
+      ? roll("beard", 2) === 0
+      : roll("beard", 4) === 0) &&
     !["scarf", "bun", "long", "bob", "ponytail"].includes(hair)
       ? p(
           "M44 81Q52 107 66 102L69 111Q79 116 96 109L98 103Q112 107 118 80Q120 126 85 126Q46 126 44 81Z",

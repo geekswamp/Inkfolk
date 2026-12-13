@@ -4,14 +4,11 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "workspaces": [
-    "packages/*"
-  ],
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "prepare": "npm run build --workspace=@winkfold/avatars && npm run library",
+    "prepare": "npm run library",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -19,14 +16,13 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "mcp": "node server/mcp.mjs",
-    "library": "tsc -p tsconfig.library.json && node scripts/package-library.mjs",
+    "library": "node -e \"require('fs').rmSync('dist/kit',{recursive:true,force:true})\" && tsc -p tsconfig.library.json && node scripts/package-library.mjs",
     "prebuild": "npm run library"
   },
   "dependencies": {
     "@fontsource/cascadia-code": "5.3.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@resvg/resvg-js": "2.6.2",
-    "@winkfold/avatars": "2.1.0",
     "lucide-react": "1.67.0",
     "next": "16.5.0",
     "react": "19.3.1",

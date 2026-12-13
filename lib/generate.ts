@@ -1,4 +1,4 @@
-import { hashSeed } from "@winkfold/avatars/core";
+import { hashSeed } from "./hash.ts";
 export const shapes = ["circle", "rounded", "square"] as const;
 export type Shape = (typeof shapes)[number];
 export const validColor = /^#[0-9a-fA-F]{6}$/;

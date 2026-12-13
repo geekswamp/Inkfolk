@@ -25,6 +25,10 @@ const chapters = [
 const fields = [
   ["seed", "A name or ID of up to 128 characters. Defaults to Alex."],
   ["size", "16 to 2048 pixels. Defaults to 512."],
+  [
+    "gender",
+    "feminine or masculine. Leave it out for any. Same name and gender, same face.",
+  ],
   ["shape", "circle (default), rounded or square"],
   ["background", "A hex color such as %23FFDE8A, or transparent."],
   ["scale", "50 to 150 percent. Defaults to 100."],
@@ -236,9 +240,8 @@ export default function Guide() {
             <h2>Licenses</h2>
             <p>
               Folks and Ink are original Inkfolk artwork under the{" "}
-              <a href="/license.txt">MIT license</a>. The seed hashing helper
-              comes from Aditya’s Winkfold library (adityakodez), also MIT. Keep
-              the license and notices with redistributed copies.
+              <a href="/license.txt">MIT license</a>. Keep the license with
+              redistributed copies.
             </p>
           </section>
         </article>
