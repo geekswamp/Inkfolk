@@ -1,7 +1,7 @@
 "use client";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { Graphic } from "./site";
 import Stars from "./stars";
 import { examples } from "@/lib/gallery";
@@ -198,6 +198,17 @@ export default function Hero({
           </div>
         </div>
       </div>
+      <a
+        className="hero-promo"
+        href="https://smoothrecorder.com/?ref=inkfolk&utm_source=inkfolk&utm_medium=referral&utm_campaign=hero"
+        target="_blank"
+        rel="noopener"
+        inert={!!seed}
+      >
+        <span>Also by me</span>
+        <b>Smooth Recorder</b>
+        <ArrowUpRight size={14} />
+      </a>
     </section>
   );
 }
