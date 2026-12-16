@@ -24,12 +24,15 @@ import {
   createAvatar,
   getStyle,
   playPath,
+  showcasePath,
   styleIds,
+  type Gender,
   type Settings,
 } from "@/lib/generate";
 import { tiles } from "@/lib/gallery";
 import { Graphic, Site, CopyButton, useOrigin } from "./site";
 import { Modal } from "./ui";
+import { GenderSwitch } from "./avatar-controls";
 
 const TileImage = memo(function TileImage({
   options,
@@ -45,11 +48,16 @@ const TileImage = memo(function TileImage({
 const filters = ["all", ...styleIds];
 export default function Welcome({
   initialName = "",
+  initialStyle = "all",
+  initialGender = "",
 }: {
   initialName?: string;
+  initialStyle?: string;
+  initialGender?: Gender | "";
 }) {
   const origin = useOrigin();
-  const [active, setActive] = useState("folk");
+  const [active, setActive] = useState(initialStyle);
+  const [gender, setGender] = useState(initialGender);
   const [amount, amountTo] = useState(130);
   const [roll, rollTo] = useState(0);
   const [name, setName] = useState(initialName);
@@ -59,8 +67,8 @@ export default function Welcome({
   const strip = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState([false, true]);
   const items = useMemo(
-    () => tiles(active, seed, roll, amount),
-    [active, seed, roll, amount],
+    () => tiles(active, seed, roll, amount, gender),
+    [active, seed, roll, amount, gender],
   );
   const current = choice === null ? undefined : items[choice];
   const measure = () => {
@@ -103,7 +111,7 @@ export default function Welcome({
       <input
         placeholder="Type your name…"
         value={name}
-        maxLength={120}
+        maxLength={128}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing) choose(0);
@@ -170,6 +178,14 @@ export default function Welcome({
           )}
         </div>
         {seedField}
+        <GenderSwitch
+          compact
+          value={gender}
+          onChange={(value) => {
+            setGender(value);
+            explore();
+          }}
+        />
         <div className="gallery-actions">
           <button
             title="Shuffle avatars"
@@ -261,6 +277,12 @@ export default function Welcome({
               <ArrowDownToLine size={17} />
               PNG
             </a>
+            <Link
+              className="act secondary showcase-link"
+              href={showcasePath(current)}
+            >
+              See in Showcase <ArrowUpRight size={17} />
+            </Link>
             <Link className="act primary" href={playPath(current)}>
               Open playground <ArrowUpRight size={17} />
             </Link>

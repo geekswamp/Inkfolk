@@ -16,13 +16,15 @@ import {
 } from "lucide-react";
 import {
   avatarPath,
+  compatibleTraits,
   createAvatar,
   getStyle,
   playPath,
+  showcasePath,
   type Settings,
 } from "@/lib/generate";
-import { paper } from "@/lib/illustrations";
-import { ShapeSwitch, StyleSwitch } from "./avatar-controls";
+import { stylesPath } from "@/lib/gallery";
+import { GenderSwitch, ShapeSwitch, StyleSwitch } from "./avatar-controls";
 import {
   CopyButton,
   examples,
@@ -76,12 +78,14 @@ function Slider({
 
 function Palette({
   background,
+  palette,
   change,
 }: {
   background?: string;
+  palette: readonly string[];
   change: (value?: string) => void;
 }) {
-  const colors = [...paper, "transparent"];
+  const colors = [...palette, "transparent"];
   const value = background?.toLowerCase();
   const custom = value && !colors.includes(value);
   return (
@@ -259,39 +263,56 @@ export default function Playground({
             </div>
           </div>
           <aside className={css.tuning} aria-label="Avatar settings">
-            <Seed value={draft.seed} set={(seed) => edit({ seed })} />
             <div className="avatar-toolbar">
-              <StyleSwitch
-                options={options}
-                onChange={(style) => edit({ style })}
-              />
+              <Seed value={draft.seed} set={(seed) => edit({ seed })} />
               <ShapeSwitch
                 value={shape}
                 onChange={(shape) => edit({ shape })}
               />
             </div>
+            <StyleSwitch
+              options={options}
+              onChange={(style) =>
+                edit({ style, traits: compatibleTraits(style, traits) })
+              }
+            />
+            <GenderSwitch
+              value={traits.gender}
+              onChange={(value) => trait("gender", value)}
+            />
+            {traits.gender && traits.hair && (
+              <div className={css.hairNote}>
+                Hair is set to {traits.hair}.
+                <button type="button" onClick={() => trait("hair", "")}>
+                  Use automatic hair
+                </button>
+              </div>
+            )}
             <div className={css.traits}>
-              {Object.entries(info.options).map(([key, list]) => (
-                <label key={key}>
-                  {key}
-                  <span className={css.field}>
-                    <select
-                      value={traits[key] ?? ""}
-                      onChange={(e) => trait(key, e.target.value)}
-                    >
-                      <option value="">Auto</option>
-                      {list.map((val) => (
-                        <option value={val} key={val}>
-                          {val}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={15} />
-                  </span>
-                </label>
-              ))}
+              {Object.entries(info.options)
+                .filter(([key]) => key !== "gender")
+                .map(([key, list]) => (
+                  <label key={key}>
+                    {key}
+                    <span className={css.field}>
+                      <select
+                        value={traits[key] ?? ""}
+                        onChange={(e) => trait(key, e.target.value)}
+                      >
+                        <option value="">Auto</option>
+                        {list.map((val) => (
+                          <option value={val} key={val}>
+                            {val}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={15} />
+                    </span>
+                  </label>
+                ))}
             </div>
             <Palette
+              palette={info.palette}
               background={background}
               change={(background) => edit({ background })}
             />
@@ -364,11 +385,10 @@ export default function Playground({
             <button onClick={share} type="button">
               Share or open <Share2 size={15} />
             </button>
-            <Link
-              href={
-                "/styles/" + style + "?seed=" + encodeURIComponent(options.seed)
-              }
-            >
+            <Link href={showcasePath(options)}>
+              See in Showcase <ArrowUpRight size={15} />
+            </Link>
+            <Link href={stylesPath(options.seed, traits.gender, style)}>
               About {info.name} <ArrowUpRight size={15} />
             </Link>
           </div>

@@ -8,6 +8,7 @@ import {
   styleIds,
   getStyle,
   playPath,
+  showcasePath,
   shapes,
   validate,
   validColor,
@@ -39,7 +40,9 @@ const styleInput = {
   traits: z
     .record(z.string(), z.string())
     .optional()
-    .describe("Use get_style_options to see allowed keys and values."),
+    .describe(
+      "Set gender to feminine or masculine, or omit for any. Use get_style_options for other supported traits.",
+    ),
   background: options.background,
   shape: options.shape,
   motion: options.motion,
@@ -115,6 +118,7 @@ export function makeServer(origin = "") {
       return jsonResult({
         image: origin + avatarPath(d, args.format),
         editor: origin + playPath(d),
+        showcase: origin + showcasePath(d),
         metadata: origin + avatarPath(d, "json"),
       });
     },
@@ -124,7 +128,7 @@ export function makeServer(origin = "") {
     {
       title: "Generate an avatar",
       description:
-        "Create a deterministic, customizable Folks or Ink avatar. Returns standalone SVG markup or a PNG image, plus reusable settings and editor and API paths.",
+        "Create a customizable Inkfolk avatar with a style from list_styles. Returns standalone SVG markup or a PNG image, plus reusable settings and editor and API paths.",
       inputSchema: {
         ...styleInput,
         format: z.enum(["svg", "png"]).default("svg"),
@@ -141,6 +145,7 @@ export function makeServer(origin = "") {
         format: args.format,
         image: origin + avatarPath(d, args.format),
         editor: origin + playPath(d),
+        showcase: origin + showcasePath(d),
       };
       const asset =
         args.format === "svg"

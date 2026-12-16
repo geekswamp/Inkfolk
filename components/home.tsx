@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Site } from "./site";
 import Hero from "./hero";
+import { galleryPath } from "@/lib/gallery";
 
 export default function Home() {
   const [name, setName] = useState("");
@@ -12,12 +13,7 @@ export default function Home() {
       <Hero
         name={name}
         setName={setName}
-        onGo={() =>
-          router.push(
-            "/gallery" +
-              (name.trim() ? "?name=" + encodeURIComponent(name.trim()) : ""),
-          )
-        }
+        onGo={(gender) => router.push(galleryPath(name.trim(), gender))}
       />
     </Site>
   );

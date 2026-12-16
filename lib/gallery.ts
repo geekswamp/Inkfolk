@@ -1,5 +1,19 @@
-import { styleIds, type Settings } from "./generate.ts";
+import { styleIds, type Gender, type Settings } from "./generate.ts";
 import { dice } from "./illustrations.ts";
+
+export function galleryPath(seed: string, gender = "", style = "") {
+  const query = new URLSearchParams();
+  if (seed) query.set("name", seed);
+  if (gender) query.set("gender", gender);
+  if (style) query.set("style", style);
+  return query.size ? "/gallery?" + query : "/gallery";
+}
+
+export function stylesPath(seed: string, gender = "", style = "") {
+  const query = new URLSearchParams({ seed });
+  if (gender) query.set("gender", gender);
+  return "/styles" + (style ? "/" + style : "") + "?" + query;
+}
 
 export const examples = [
   "Nora",
@@ -137,6 +151,7 @@ export function tiles(
   seed: string,
   roll: number,
   quantity: number,
+  gender: Gender | "" = "",
 ) {
   const list: Settings[] = [];
   const group = filter === "all" ? styleIds : [filter];
@@ -151,12 +166,17 @@ export function tiles(
     const style = group[n % group.length];
     const offset = Math.floor(n / group.length);
     const cycle = Math.floor(offset / names.length);
+    const suffix = offset ? " " + (offset + 1) : "";
     const name = seed
-      ? offset
-        ? seed + " " + (offset + 1)
-        : seed
+      ? seed.slice(0, 128 - suffix.length).replace(/[\uD800-\uDBFF]$/, "") +
+        suffix
       : names[offset % names.length] + (cycle ? " " + (cycle + 1) : "");
-    list.push({ style, seed: name, shape: "square" });
+    list.push({
+      style,
+      seed: name,
+      shape: "square",
+      ...(gender && { traits: { gender } }),
+    });
   }
   return list;
 }

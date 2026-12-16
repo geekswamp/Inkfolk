@@ -86,20 +86,19 @@
   border-radius: 5px;
 }
 .try {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(90px, 25%) minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 12px 6%;
   margin: 24px 0 18px;
 }
 .try > img {
-  width: 68px;
-  height: 68px;
+  grid-row: span 3;
+  width: min(100%, 174px);
+  justify-self: center;
 }
 .try :global(.seedline) {
   min-width: 0;
-}
-.try :global(.style-switch) {
-  flex-shrink: 0;
 }
 .actions {
   display: flex;
@@ -172,13 +171,6 @@
   }
   .try {
     gap: 11px;
-  }
-  .try > img {
-    height: 50px;
-    width: 50px;
-  }
-  .try :global(.style-switch) button {
-    padding-inline: 8px;
   }
 }
 @media (max-width: 760px) {
@@ -259,7 +251,7 @@
     margin: 20px 0 16px;
   }
   .try > img {
-    grid-row: span 2;
+    grid-row: auto;
     width: 70px;
     height: 70px;
   }
@@ -271,8 +263,8 @@
   .try :global(.seedline label input) {
     padding-inline: 9px 4px;
   }
-  .try :global(.style-switch) button {
-    font-size: 13px;
-    padding-inline: 5px;
+  .try :global(.style-switch),
+  .try :global(.gender-field) {
+    grid-column: 1 / -1;
   }
 }

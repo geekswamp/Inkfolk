@@ -1,47 +1,26 @@
 import { hashSeed } from "./hash.ts";
+import { dice, type Traits } from "./illustrations.ts";
+import {
+  collections,
+  getStyle,
+  type StyleId,
+  type TraitsFor,
+} from "./styles.ts";
+
+export { genders, type Gender } from "./illustrations.ts";
+export {
+  getStyle,
+  styles,
+  styleIds,
+  compatibleTraits,
+  combinationCount,
+  type StyleId,
+  type TraitsFor,
+} from "./styles.ts";
 export const shapes = ["circle", "rounded", "square"] as const;
 export type Shape = (typeof shapes)[number];
 export const validColor = /^#[0-9a-fA-F]{6}$/;
-import {
-  dice,
-  humanOptions,
-  paper,
-  portrait,
-  type Traits,
-} from "./illustrations.ts";
 
-export const styles = [
-  {
-    id: "folk",
-    name: "Folks",
-    category: "People",
-    options: humanOptions,
-    description:
-      "Color portraits with mix-and-match hair, expressions and eyewear.",
-  },
-  {
-    id: "ink",
-    name: "Ink",
-    category: "People",
-    options: humanOptions,
-    description: "Black ink portraits on soft colored paper.",
-  },
-].map((item) => ({
-  ...item,
-  options: item.options as Record<string, string[]>,
-  author: "Inkfolk",
-  license: "MIT",
-  transparent: true,
-  animated: true,
-  backdrop: true,
-}));
-export const styleIds = styles.map((s) => s.id);
-export function getStyle(id: string) {
-  const entry = styles.find((s) => s.id === id);
-  if (!entry)
-    throw new Error("Unknown style. See /api/styles for available styles.");
-  return entry;
-}
 export type Settings = {
   style: string;
   seed: string;
@@ -54,6 +33,11 @@ export type Settings = {
   size?: number;
   traits?: Traits;
 };
+/** Use with `satisfies AvatarOptions` to check style-specific traits at compile time. */
+export type AvatarOptions<S extends StyleId = StyleId> = S extends StyleId
+  ? Omit<Settings, "style" | "traits"> & { style: S; traits?: TraitsFor<S> }
+  : never;
+
 export function validate(input: Settings) {
   if (!input || typeof input !== "object")
     throw new Error("Expected avatar settings.");
@@ -98,7 +82,8 @@ export function validate(input: Settings) {
     );
   if (!traits || typeof traits !== "object" || Array.isArray(traits))
     throw new Error("Invalid style options.");
-  for (const [key, value] of Object.entries(traits)) {
+  const selected = { ...traits };
+  for (const [key, value] of Object.entries(selected)) {
     if (!Object.hasOwn(info.options, key) || !info.options[key].includes(value))
       throw new Error(
         `Invalid ${key} for ${style}. Options: ${JSON.stringify(info.options)}`,
@@ -113,7 +98,7 @@ export function validate(input: Settings) {
     rotate,
     scale,
     motion,
-    traits,
+    traits: selected,
     background,
   };
 }
@@ -164,6 +149,8 @@ export function avatarPath(
 }
 export const playPath = (o: Settings) =>
   `/playground?style=${o.style}&${queryFor(o)}`;
+export const showcasePath = (o: Settings) =>
+  `/showcase?style=${o.style}&${queryFor(o)}`;
 export function createAvatar(input: Settings) {
   const d = validate(input);
   const {
@@ -181,14 +168,22 @@ export function createAvatar(input: Settings) {
   const info = getStyle(style);
   const r = dice(seed);
   const id = "odd" + hashSeed(queryFor(d) + style).toString(36);
-  const bg = background ?? paper[r("paper/" + style, paper.length)];
+  const { palette, draw } = collections[info.id];
+  const bg = background ?? palette[r("paper/" + style, palette.length)];
   const ink = bg === "transparent" ? "none" : bg;
   const radius = { circle: 80, rounded: 32, square: 0 }[shape];
   const motionCss = motion
     ? `<style>@media(prefers-reduced-motion:no-preference){#${id}head{transform-origin:80px 150px;animation:oddBob 4s ease-in-out infinite}#${id}head .of-blink{transform-box:fill-box;transform-origin:center;animation:oddBlink 5.2s ease-in-out infinite}}@keyframes oddBob{50%{transform:rotate(1deg) translateY(-1.6px)}}@keyframes oddBlink{0%,50%,55%,100%{transform:scaleY(1)}52.5%{transform:scaleY(.07)}}</style>`
     : "";
-  const art = portrait(r, traits, style === "ink");
+  const art = draw(r, traits, id);
   const matrix = `translate(80 80) rotate(${rotate}) scale(${((flip ? -1 : 1) * scale) / 100} ${scale / 100}) translate(-80 -80)`;
-  const animated = motion;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="${size}" height="${size}" role="img" aria-label="${info.name} avatar">${animated ? motionCss : ""}<defs><clipPath id="${id}"><rect width="160" height="160" rx="${radius}"/></clipPath></defs><g clip-path="url(#${id})" stroke-linecap="round" stroke-linejoin="round"><rect width="160" height="160" fill="${ink}"/><g transform="${matrix}"><g id="${id}head">${art}</g></g></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="${size}" height="${size}" role="img" aria-label="${info.name} avatar">${motionCss}<defs><clipPath id="${id}"><rect width="160" height="160" rx="${radius}"/></clipPath></defs><g clip-path="url(#${id})" stroke-linecap="round" stroke-linejoin="round"><rect width="160" height="160" fill="${ink}"/><g transform="${matrix}"><g id="${id}head">${art}</g></g></g></svg>`;
+}
+
+/** An image source for browsers and server-side rendered HTML. */
+export function createAvatarDataUri(input: Settings) {
+  return (
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(createAvatar(input))
+  );
 }

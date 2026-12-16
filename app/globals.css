@@ -77,7 +77,6 @@ img {
 }
 button > .lucide,
 nav svg,
-.toolbar svg,
 .docs svg {
   width: 18px;
   height: 18px;
@@ -93,35 +92,18 @@ a {
 header {
   border-bottom: 1px solid var(--line);
 }
-.bar,
 .heading,
-.control-heading,
-.toolbar,
-.animate-row,
 .right,
 nav,
 .tools,
 .actions,
-.swatches,
-.undo,
 .brand,
-.segments,
-.export-fields,
-.color-fields {
+.segments {
   display: flex;
   align-items: center;
 }
-.bar,
-.heading,
-.control-heading,
-.toolbar,
-.animate-row,
-.swatches {
+.heading {
   justify-content: space-between;
-}
-.bar {
-  height: 80px;
-  position: relative;
 }
 .brand {
   font: 800 32px/1 var(--display);
@@ -228,11 +210,6 @@ h1 {
   line-height: 1.07;
   position: relative;
 }
-.rays {
-  position: absolute;
-  right: -31px;
-  top: -9px;
-}
 .actions {
   gap: 11px;
 }
@@ -240,39 +217,9 @@ h1 {
   width: 16px;
   margin-left: 3px;
 }
-.workspace {
-  display: grid;
-  grid-template-columns: 1.16fr 1fr;
-  gap: clamp(36px, 4.6vw, 68px);
-}
-.dotted {
-  background-color: #f7f7f7;
-  background-image: radial-gradient(#dedee1 0.95px, transparent 1.1px);
-  background-size: 17px 17px;
-  background-position: center;
-}
-.canvas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  border-radius: 27px;
-  border: 1px solid #e6e6e8;
-  min-width: 0;
-  min-height: 540px;
-  isolation: isolate;
-}
-.toolbar {
-  position: absolute;
-  top: 21px;
-  left: 21px;
-  right: 21px;
-  z-index: 1;
-}
 .tools {
   gap: 9px;
 }
-.undo,
 .round {
   background: white;
   border: 1px solid #e6e6e9;
@@ -282,29 +229,11 @@ h1 {
   border-radius: 50px;
   height: 41px;
 }
-.undo {
-  padding: 0 3px;
-}
-.undo button {
-  width: 38px;
-  height: 35px;
-  border-radius: 50%;
-}
-.undo i {
-  height: 17px;
-  width: 1px;
-  background: var(--line);
-}
 .round {
   width: 41px;
 }
-.round:hover,
-.undo button:enabled:hover {
+.round:hover {
   background: #f5f5f5;
-}
-.toolbar svg {
-  height: 19px;
-  width: 19px;
 }
 .round[aria-pressed="true"] svg {
   color: #eb4164;
@@ -376,45 +305,26 @@ kbd {
   margin-left: 3px;
   background: #ffffff2b;
 }
-.controls {
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
-  gap: 28px;
-  padding: 3px 1px;
-  min-width: 0;
-}
 h2 {
   letter-spacing: -0.035em;
   font-weight: 700;
   font-size: 21px;
   line-height: 1.2;
 }
-.control-heading {
-  margin-bottom: 14px;
-}
-.text-button,
 .hex {
   font-size: 14px;
   gap: 6px;
   color: #616166;
 }
-.text-button > .lucide {
-  width: 16px;
-  height: 16px;
-}
-.text-button:hover,
 .hex:hover {
   color: #111;
   text-decoration: underline;
 }
-.six,
 .shapes {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 12px;
 }
-.six button,
 .shapes button {
   border-radius: 15px;
   min-width: 0;
@@ -431,8 +341,7 @@ h2 {
 .thumbnails button:hover img {
   transform: scale(1.1);
 }
-.thumbnails button[aria-pressed="true"],
-.swatches button[aria-pressed="true"] {
+.thumbnails button[aria-pressed="true"] {
   box-shadow:
     0 0 0 3px #fff,
     0 0 0 5px var(--ink);
@@ -462,20 +371,6 @@ h2 {
 .hex .lucide {
   width: 13px;
   height: 13px;
-}
-.swatches {
-  padding: 3px 2px;
-  gap: 8px;
-}
-.swatches button {
-  width: 8%;
-  max-width: 39px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #1111110a;
-}
-.swatches button:hover {
-  transform: scale(1.09);
 }
 .transparent {
   background: conic-gradient(#d9dadd 25%, white 0 50%, #d9dadd 0 75%, white 0);
@@ -528,13 +423,6 @@ h2 {
 .shapes .square {
   border-radius: 1px;
 }
-.animate-row {
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
-}
-.animate-row h2 {
-  font-size: 19px;
-}
 [role="switch"] {
   width: 44px;
   height: 26px;
@@ -558,18 +446,12 @@ h2 {
 [role="switch"][aria-checked="true"] span {
   transform: translateX(18px);
 }
-.classic p,
 p {
   font-size: 15px;
   line-height: 1.6;
   letter-spacing: -0.015em;
   color: var(--muted);
   margin: 12px 0;
-}
-.embed {
-  margin-top: 44px;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
 }
 .segments {
   gap: 4px;
@@ -671,39 +553,11 @@ body:has(dialog[open]) {
 .preview .modal-inner {
   padding: 0;
 }
-.preview .dotted {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-}
 .preview img {
   width: 80%;
 }
-.download,
-.color-modal {
+.download {
   width: min(400px, 92vw);
-}
-.download-preview {
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  padding: 20px;
-  margin: 20px 0;
-}
-.download-preview img {
-  width: 150px;
-}
-.export-fields,
-.color-fields {
-  gap: 14px;
-}
-.export-fields label {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 14px;
-  font-weight: 650;
 }
 input,
 select,
@@ -716,19 +570,7 @@ select,
   font-weight: 500;
   min-width: 0;
 }
-.color-fields {
-  margin: 16px 0;
-}
-.color-fields input[type="text"] {
-  flex: 1;
-}
-.color-fields input[type="color"] {
-  width: 64px;
-  height: 44px;
-  padding: 2px 4px;
-}
-.download .black,
-.color-modal .black {
+.download .black {
   width: 100%;
   margin-top: 8px;
 }
@@ -779,100 +621,18 @@ select,
 .filters button {
   text-transform: capitalize;
 }
-.catalog {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 28px 20px;
-}
-.catalog > div {
-  position: relative;
-  min-width: 0;
-}
-.card {
-  flex-direction: column;
-  gap: 3px;
-  text-align: center;
-  width: 100%;
-}
-.card img {
-  width: 94%;
-  margin: 0 auto 9px;
-  transition: transform 0.2s;
-}
-.card:hover img {
-  transform: scale(1.04) rotate(-4deg);
-}
-.card strong {
-  font-size: 16px;
-  font-weight: 650;
-}
-.card span {
-  font-size: 13px;
-  color: var(--muted);
-  text-transform: capitalize;
-  font-weight: 500;
-}
-.remove {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 33px;
-  height: 33px;
-}
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  text-align: center;
-  padding: 25px;
-  border-radius: 24px;
-}
-.empty > svg {
-  margin-bottom: 20px;
-}
-.empty .button {
-  margin-top: 8px;
-}
 @media (min-width: 961px) and (max-height: 820px) {
-  .bar {
-    height: 72px;
-  }
   main {
     padding-top: 31px;
   }
   .heading {
     margin-bottom: 23px;
   }
-  .controls {
-    gap: 23px;
-  }
-  .animate-row {
-    padding-top: 18px;
-  }
-  .control-heading {
-    margin-bottom: 12px;
-  }
-  .embed {
-    margin-top: 33px;
-  }
 }
 @media (max-width: 1050px) {
   .shell {
     width: 92%;
   }
-  .workspace {
-    grid-template-columns: 1.08fr 1fr;
-    gap: 35px;
-  }
-  .controls {
-    gap: 24px;
-  }
-  .swatches {
-    gap: 6px;
-  }
-  .six,
   .shapes {
     gap: 10px;
   }
@@ -890,14 +650,8 @@ select,
   nav button {
     padding: 10px 12px;
   }
-  .catalog {
-    grid-template-columns: repeat(5, 1fr);
-  }
 }
 @media (max-width: 900px) {
-  .bar {
-    height: 70px;
-  }
   .right .docs span {
     display: none;
   }
@@ -923,26 +677,8 @@ select,
   main {
     padding-top: 32px;
   }
-  .workspace {
-    gap: 26px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .canvas {
-    min-height: 470px;
-  }
   .portrait {
     width: 83%;
-  }
-  .toolbar {
-    top: 14px;
-    left: 14px;
-    right: 14px;
-  }
-  .controls {
-    gap: 22px;
-  }
-  .swatches button {
-    width: 8.6%;
   }
   .shapes button {
     gap: 5px;
@@ -952,29 +688,16 @@ select,
   .expressions button {
     height: 45px;
   }
-  .six button {
-    border-radius: 11px;
-  }
   .shapes {
     gap: 7px;
   }
   .expressions svg {
     width: 26px;
   }
-  .catalog {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 @media (max-width: 760px) {
   .shell {
     width: min(92%, 540px);
-  }
-  .bar {
-    height: auto;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    padding-top: 13px;
-    row-gap: 10px;
   }
   .right {
     justify-self: end;
@@ -1006,12 +729,6 @@ select,
   h1 {
     font-size: 32px;
   }
-  .rays {
-    width: 24px;
-    height: 24px;
-    right: -23px;
-    top: -7px;
-  }
   .heading .button {
     padding: 0 13px;
     min-height: 40px;
@@ -1019,37 +736,8 @@ select,
     border-radius: 11px;
     gap: 6px;
   }
-  .workspace {
-    display: flex;
-    flex-direction: column;
-    gap: 27px;
-  }
-  .canvas {
-    min-height: 0;
-    height: clamp(335px, 92vw, 455px);
-    border-radius: 21px;
-  }
-  .toolbar {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-  }
   .tools {
     gap: 6px;
-  }
-  .undo,
-  .toolbar .round {
-    height: 36px;
-  }
-  .toolbar .round {
-    width: 36px;
-  }
-  .toolbar svg {
-    width: 17px;
-  }
-  .undo button {
-    width: 32px;
-    height: 32px;
   }
   .portrait {
     max-height: 67%;
@@ -1071,34 +759,13 @@ select,
   .shuffle > .lucide {
     width: 16px;
   }
-  .controls {
-    padding-inline: 3px;
-    gap: 25px;
-  }
   h2 {
     font-size: 19px;
-  }
-  .control-heading {
-    margin-bottom: 13px;
   }
   .shapes button {
     height: 47px;
     font-size: 14px;
     gap: 7px;
-  }
-  .swatches {
-    gap: 4px;
-  }
-  .swatches button {
-    width: 8.2%;
-  }
-  .embed {
-    margin-top: 32px;
-    padding-top: 24px;
-  }
-  .embed .control-heading {
-    flex-wrap: wrap;
-    gap: 12px;
   }
   .segments button {
     padding: 7px 11px;
@@ -1113,16 +780,6 @@ select,
   }
   .filters button {
     padding: 8px 11px;
-  }
-  .catalog {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px 12px;
-  }
-  .card strong {
-    font-size: 14px;
-  }
-  .card span {
-    font-size: 12px;
   }
   .modal-inner {
     padding: 25px;
@@ -1154,12 +811,6 @@ select,
   h1 {
     font-size: clamp(25px, 6.9vw, 32px);
   }
-  .rays {
-    width: 20px;
-    height: 20px;
-    right: -18px;
-    top: -6px;
-  }
   .brand {
     font-size: 26px;
   }
@@ -1170,27 +821,13 @@ select,
   .right .docs {
     padding: 9px 8px;
   }
-  .controls {
-    gap: 23px;
-  }
   .shapes button {
     font-size: 13px;
   }
-  .thumbnails button[aria-pressed="true"],
-  .swatches button[aria-pressed="true"] {
+  .thumbnails button[aria-pressed="true"] {
     box-shadow:
       0 0 0 2px white,
       0 0 0 4px var(--ink);
-  }
-  .six {
-    gap: 9px;
-  }
-  .six button {
-    border-radius: 10px;
-  }
-  .embed .control-heading {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .snippet {
     padding: 10px;
@@ -1228,15 +865,6 @@ select,
   .heading .button {
     font-size: 12px;
     padding: 0 8px;
-  }
-  .rays {
-    display: none;
-  }
-  .six {
-    gap: 8px;
-  }
-  .six button {
-    border-radius: 9px;
   }
   .expressions svg {
     width: 23px;

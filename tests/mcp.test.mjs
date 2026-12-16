@@ -1,4 +1,4 @@
-import { createAvatar } from "../lib/generate.ts";
+import { createAvatar, styleIds } from "../lib/generate.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -45,9 +45,20 @@ for (const mode of ["stdio", "http"]) {
         const call = (name, args) => client.callTool({ name, arguments: args });
 
         const list = await call("list_styles", {});
-        assert.equal(list.structuredContent.styles.length, 2);
-        const robot = await call("get_style_options", { style: "ink" });
-        assert.ok(robot.structuredContent.options.glasses.includes("round"));
+        assert.deepEqual(
+          list.structuredContent.styles.map((s) => s.id),
+          styleIds,
+        );
+        for (const style of styleIds) {
+          const options = await call("get_style_options", { style });
+          assert.deepEqual(options.structuredContent.options.gender, [
+            "feminine",
+            "masculine",
+          ]);
+          const person = { style, seed: "Ari", traits: { gender: "feminine" } };
+          const example = await call("generate_avatar", person);
+          assert.equal(example.content[1].text, createAvatar(person));
+        }
         const input = {
           style: "ink",
           seed: "Ari",

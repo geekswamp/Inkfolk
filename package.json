@@ -16,8 +16,9 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "mcp": "node server/mcp.mjs",
-    "library": "node -e \"require('fs').rmSync('dist/kit',{recursive:true,force:true})\" && tsc -p tsconfig.library.json && node scripts/package-library.mjs",
-    "prebuild": "npm run library"
+    "library": "npm pack ./packages/avatars --cache ./dist/npm-cache --pack-destination ./public --loglevel=error",
+    "prebuild": "npm run library",
+    "pretest": "npm run library"
   },
   "dependencies": {
     "@fontsource/cascadia-code": "5.3.1",

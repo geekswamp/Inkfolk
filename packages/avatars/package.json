@@ -1,0 +1,54 @@
+{
+  "name": "inkfolk",
+  "version": "1.1.0",
+  "description": "Generate deterministic SVG portraits from names or IDs. Six styles for browsers, Node.js and React.",
+  "license": "MIT",
+  "author": "Inkfolk",
+  "homepage": "https://ink-folk.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdanassaif/Inkfolk.git",
+    "directory": "packages/avatars"
+  },
+  "bugs": "https://github.com/mdanassaif/Inkfolk/issues",
+  "keywords": ["avatar", "svg", "identicon", "react", "typescript", "inkfolk"],
+  "type": "module",
+  "main": "./dist/cjs/generate.js",
+  "module": "./dist/generate.js",
+  "types": "./dist/generate.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/generate.d.ts",
+        "default": "./dist/generate.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generate.d.ts",
+        "default": "./dist/cjs/generate.js"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/cjs/react.d.ts",
+        "default": "./dist/cjs/react.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "LICENSE", "README.md"],
+  "sideEffects": false,
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/package-library.mjs"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -20,13 +20,16 @@ import { Connect } from "./integrations";
 import Stars from "./stars";
 import {
   avatarPath,
-  createAvatar,
+  compatibleTraits,
+  createAvatarDataUri,
   styles,
   playPath,
+  showcasePath,
   type Settings,
 } from "@/lib/generate";
 
-import { examples } from "@/lib/gallery";
+import { examples, galleryPath, stylesPath } from "@/lib/gallery";
+import { packageName } from "@/lib/package-info";
 export { examples };
 const links = [
   ["Gallery", "/gallery"],
@@ -52,9 +55,7 @@ export function Graphic({
   alt?: string;
   lazy?: boolean;
 }) {
-  const src =
-    "data:image/svg+xml;charset=utf-8," +
-    encodeURIComponent(createAvatar(options));
+  const src = createAvatarDataUri(options);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -70,9 +71,11 @@ export function Graphic({
 export function Seed({
   value,
   set,
+  label = "Seed",
 }: {
   value: string;
   set: (value: string) => void;
+  label?: string;
 }) {
   function roll() {
     const choices = examples.filter((name) => name !== value);
@@ -81,8 +84,9 @@ export function Seed({
   return (
     <div className="seedline">
       <label>
-        Seed
+        {label}
         <input
+          aria-label={label}
           type="text"
           placeholder="Enter a name or ID"
           spellCheck={false}
@@ -190,6 +194,15 @@ export function Site({
     }
     setTimeout(() => setToast(""), 2000);
   }
+  function destination(url: string) {
+    if (!settings || current === url) return url;
+    if (url === "/playground") return playPath(settings);
+    if (url === "/showcase") return showcasePath(settings);
+    const gender = settings.traits?.gender;
+    if (url === "/styles") return stylesPath(settings.seed, gender);
+    if (url === "/gallery" && gender) return galleryPath(settings.seed, gender);
+    return url;
+  }
   const choices = styles.filter((s) =>
     (s.name + " " + s.id + " " + s.category)
       .toLowerCase()
@@ -220,11 +233,7 @@ export function Site({
                 <Link
                   onClick={() => setMenu(false)}
                   key={name}
-                  href={
-                    gallery && settings && url === "/playground"
-                      ? playPath(settings)
-                      : url
-                  }
+                  href={destination(url)}
                   aria-current={
                     current === url
                       ? "page"
@@ -268,7 +277,7 @@ export function Site({
               Inkfolk
             </Link>
             <a href="/license.txt">MIT license</a>
-            <Link href="/styles">Styles</Link>
+            <Link href={destination("/styles")}>Styles</Link>
             <Link href="/docs">Developer docs</Link>
             <button onClick={() => setModal("connect")}>MCP server</button>
           </div>
@@ -310,7 +319,11 @@ export function Site({
                     name.toLowerCase().includes(query.toLowerCase()),
                   )
                   .map(([name, url]) => (
-                    <Link key={url} onClick={() => setModal("")} href={url}>
+                    <Link
+                      key={url}
+                      onClick={() => setModal("")}
+                      href={destination(url)}
+                    >
                       <BookOpen size={18} />
                       {name}
                       <ArrowRight />
@@ -321,8 +334,10 @@ export function Site({
                     key={s.id}
                     onClick={() => setModal("")}
                     href={playPath({
+                      ...settings,
                       style: s.id,
                       seed: settings?.seed ?? "Nora",
+                      traits: compatibleTraits(s.id, settings?.traits),
                     })}
                   >
                     <Graphic
@@ -347,7 +362,18 @@ export function Site({
   );
 }
 
-const snippets = ["HTTP API", "HTML", "JavaScript", "MCP"] as const;
+const snippets = ["HTTP API", "HTML", "JavaScript", "React", "MCP"] as const;
+function reactExample({ style, ...settings }: Settings) {
+  const props = Object.entries(settings)
+    .filter(
+      ([key, value]) =>
+        value !== undefined &&
+        !(key === "traits" && !Object.keys(value).length),
+    )
+    .map(([key, value]) => `  ${key}={${JSON.stringify(value)}}`)
+    .join("\n");
+  return `import { Avatar } from "${packageName}/react";\n\n<Avatar\n  variant="${style}"\n${props}\n  alt="Avatar"\n/>`;
+}
 export function Snippets({
   options,
   format = "svg",
@@ -359,13 +385,18 @@ export function Snippets({
   const origin = useOrigin();
   const url = origin + avatarPath(options, format);
   const data = JSON.stringify(options, null, 2);
+  const size = options.size ?? 64;
   const source = {
     "HTTP API": url,
-    HTML: `<img src="${url.replaceAll("&", "&amp;")}"\n  alt="Avatar" width="64" height="64" />`,
+    HTML: `<img src="${url.replaceAll("&", "&amp;")}"\n  alt="Avatar" width="${size}" height="${size}" />`,
+    React:
+      format === "png"
+        ? `<img src={${JSON.stringify(url)}}\n  alt="Avatar" width={${size}} height={${size}} />`
+        : reactExample(options),
     JavaScript:
       format === "png"
         ? `const image = await fetch(${JSON.stringify(url)});\nconst png = await image.blob();`
-        : `import { createAvatar } from "@oddfolk/avatars";\n\nconst svg = createAvatar(${data});`,
+        : `import { createAvatar } from "${packageName}";\n\nconst svg = createAvatar(${data});`,
     MCP: JSON.stringify(
       { name: "generate_avatar", arguments: { ...options, format } },
       null,
@@ -378,10 +409,18 @@ export function Snippets({
         {snippets.map((item) => (
           <button
             key={item}
+            aria-label={item}
             aria-pressed={tab === item}
             onClick={() => setTab(item)}
           >
-            {item}
+            {item === "JavaScript" ? (
+              <>
+                <span className="js-full">JavaScript</span>
+                <span className="js-short">JS</span>
+              </>
+            ) : (
+              item
+            )}
           </button>
         ))}
         <CopyButton value={source} />
@@ -389,9 +428,9 @@ export function Snippets({
       <pre>
         <code>{source}</code>
       </pre>
-      {tab === "JavaScript" && format === "svg" && (
+      {(tab === "JavaScript" || tab === "React") && format === "svg" && (
         <Link href="/docs#javascript">
-          Install the local package <Download size={15} />
+          Install {packageName} <Download size={15} />
         </Link>
       )}
     </div>

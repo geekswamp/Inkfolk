@@ -125,28 +125,63 @@
 .tuning {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
   align-content: start;
   font-size: 14px;
   min-width: 0;
 }
-.tuning :global(.style-switch) {
+.tuning :global(.seedline) {
+  min-width: 0;
   flex: 1;
+  container-type: inline-size;
+}
+@container (max-width: 210px) {
+  .tuning :global(.seedline) label {
+    padding-left: 6px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .tuning :global(.seedline) input {
+    padding-inline: 7px 1px;
+    letter-spacing: -0.03em;
+  }
+}
+@container (max-width: 171px) {
+  .tuning :global(.seedline) label {
+    font-size: 0;
+    gap: 0;
+  }
+  .tuning :global(.seedline) input {
+    border: 0;
+  }
 }
 .tuning :global(.shape-switch) button {
   width: clamp(36px, 3.5vw, 48px);
 }
+.hairNote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hairNote button {
+  color: var(--purple);
+  font-size: inherit;
+  min-height: 26px;
+}
 .traits {
-  border-top: 1px solid var(--line);
-  padding-top: 19px;
+  padding-top: 1px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 .traits label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 6px;
   text-transform: capitalize;
 }
 .field {
@@ -395,9 +430,6 @@
   .variations {
     gap: 9px;
     padding-inline: 10px;
-  }
-  .tuning :global(.style-switch) button {
-    padding-inline: 9px;
   }
 }
 @media (max-width: 760px) {

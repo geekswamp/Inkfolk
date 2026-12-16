@@ -1,5 +1,67 @@
-import { shapes, styles, type Settings, type Shape } from "@/lib/generate";
+import { ChevronDown } from "lucide-react";
+import {
+  compatibleTraits,
+  genders,
+  shapes,
+  styles,
+  type Gender,
+  type Settings,
+  type Shape,
+} from "@/lib/generate";
 import { Graphic } from "./site";
+
+const choices = ["", ...genders] as const;
+const genderLabel = { "": "Any", feminine: "Feminine", masculine: "Masculine" };
+
+export function GenderSwitch({
+  value = "",
+  onChange,
+  compact = false,
+}: {
+  value?: string;
+  onChange: (value: Gender | "") => void;
+  compact?: boolean;
+}) {
+  if (compact) {
+    return (
+      <label className="gender-picker">
+        <select
+          aria-label="Gender"
+          value={value}
+          onChange={(event) =>
+            onChange(
+              genders.find((option) => option === event.target.value) ?? "",
+            )
+          }
+        >
+          {choices.map((option) => (
+            <option key={option} value={option}>
+              {option ? genderLabel[option] : "Any gender"}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={15} aria-hidden />
+      </label>
+    );
+  }
+  return (
+    <div className="gender-field">
+      <span>Gender</span>
+      <div role="group" aria-label="Gender" className="choice-group">
+        {choices.map((option) => (
+          <button
+            type="button"
+            key={option}
+            aria-pressed={option === value}
+            onClick={() => onChange(option)}
+          >
+            {genderLabel[option]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function StyleSwitch({
   options,
@@ -23,13 +85,13 @@ export function StyleSwitch({
         >
           <Graphic
             options={{
-              seed: options.seed,
-              traits: options.traits,
+              ...options,
+              traits: compatibleTraits(id, options.traits),
               style: id,
               motion: false,
             }}
           />
-          {name}
+          <span>{name}</span>
         </button>
       ))}
     </div>

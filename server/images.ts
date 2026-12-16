@@ -6,6 +6,7 @@ import {
   getStyle,
   parseSettings,
   playPath,
+  showcasePath,
   type Settings,
 } from "../lib/generate.ts";
 
@@ -30,6 +31,7 @@ export function serveImage(request: Request, style: string, format: string) {
           svg: avatarPath(d),
           png: avatarPath(d, "png"),
           playground: playPath(d),
+          showcase: showcasePath(d),
         },
         { headers: common },
       );

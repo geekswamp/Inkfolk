@@ -6,12 +6,18 @@ import {
   avatarPath,
   parseSettings,
   playPath,
+  combinationCount,
+  compatibleTraits,
+  showcasePath,
 } from "../lib/generate.ts";
-import { serveImage } from "../server/images.ts";
-import { createAvatar as fromPackage } from "../dist/kit/generate.js";
+import { serveImage, raster } from "../server/images.ts";
+import { createAvatar as fromPackage } from "../packages/avatars/dist/generate.js";
 
 test("Every style round trips through playground, JS library, SVG, PNG, and metadata", async () => {
-  assert.equal(styles.length, 2);
+  assert.deepEqual(
+    styles.map(({ id }) => id),
+    ["folk", "ink", "studio", "clay", "doodle", "pop"],
+  );
   for (const info of styles) {
     const settings = {
       style: info.id,
@@ -72,4 +78,58 @@ test("Style validation and seed escaping", () => {
   assert.throws(() =>
     parseSettings("folk", new URLSearchParams("seed=Nora&eyes=none")),
   );
+});
+
+test("the estimate sums the available styles and excludes the gender filter", () => {
+  const expected = [132268032, 282624, 58982400, 18144000, 691200, 455270400];
+  assert.deepEqual(
+    styles.map((s) => s.combinations),
+    expected,
+  );
+  assert.equal(
+    combinationCount,
+    expected.reduce((a, b) => a + b, 0),
+  );
+});
+test("Showcase links and transitions keep gender and only shared traits", () => {
+  for (const from of styles) {
+    const traits = Object.fromEntries(
+      Object.entries(from.options).map(([k, values]) => [k, values.at(-1)]),
+    );
+    for (const to of styles) {
+      const kept = compatibleTraits(to.id, traits);
+      assert.equal(kept.gender, "masculine");
+      for (const [key, value] of Object.entries(traits))
+        assert.equal(
+          kept[key],
+          to.options[key]?.includes(value) ? value : undefined,
+        );
+      const options = {
+        style: to.id,
+        seed: "Nora Diaz",
+        shape: "rounded",
+        traits: kept,
+        flip: true,
+      };
+      const link = new URL(showcasePath(options), "https://example.test");
+      assert.equal(
+        createAvatar(parseSettings(to.id, link.searchParams)),
+        createAvatar(options),
+      );
+    }
+  }
+});
+test("Every declared trait renders as a valid PNG", () => {
+  for (const { id: style, options } of styles)
+    for (const [key, values] of Object.entries(options))
+      for (const value of values) {
+        const settings = {
+          style,
+          seed: "Mia",
+          traits: { [key]: value },
+          size: 64,
+        };
+        assert.doesNotMatch(createAvatar(settings), /undefined|NaN/);
+        assert.equal(Buffer.from(raster(settings)).readUInt32BE(16), 64);
+      }
 });

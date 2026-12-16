@@ -1,5 +1,15 @@
 // Add this suite with "npm test -- tests/live.mjs" while the app is running.
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { archive, packageName, packageUrl } from "../lib/package-info.ts";
+import {
+  createAvatar,
+  genders,
+  styleIds,
+  showcasePath,
+  playPath,
+  avatarPath,
+} from "../lib/generate.ts";
 import assert from "node:assert/strict";
 process.env.ODDFOLK_TEST_ORIGIN ??= "http://127.0.0.1:3217";
 await import("./mcp.test.mjs");
@@ -15,6 +25,7 @@ test("Homepage, style browsing, playground, guide and versioned API", async () =
   for (const [path, expected] of [
     ["/", "Inkfolk"],
     ["/gallery", "Avatar variations"],
+    ["/showcase", "Release checklist"],
     ["/styles", "Avatar styles"],
     ["/styles/folk", "Folks"],
     ["/playground?style=ink&seed=Ale", "Ink avatar"],
@@ -26,13 +37,20 @@ test("Homepage, style browsing, playground, guide and versioned API", async () =
     assert.equal(response.status, 200, path);
     assert.ok((await response.text()).includes(expected), path);
   }
-  const pack = await fetch(base + "/oddfolk-avatars-1.0.0.tgz");
+  const docs = await fetch(base + "/docs").then((r) => r.text());
+  assert.ok(docs.includes("npm install " + packageName));
+  assert.ok(docs.includes(packageUrl));
+  const filename = "/" + archive;
+  assert.ok(docs.includes(filename));
+  const pack = await fetch(base + filename);
   assert.equal(pack.status, 200);
-  assert.ok((await pack.arrayBuffer()).byteLength > 8000);
+  assert.deepEqual(
+    Buffer.from(await pack.arrayBuffer()),
+    readFileSync("public" + filename),
+  );
 });
 
 test("The gallery preview downloads the displayed design as SVG and PNG", async () => {
-  const { createAvatar } = await import("../lib/generate.ts");
   const { raster } = await import("../server/images.ts");
   const design = { style: "folk", seed: "Rumi", shape: "square" };
   for (const ext of ["svg", "png"]) {
@@ -51,4 +69,26 @@ test("The gallery preview downloads the displayed design as SVG and PNG", async 
         Buffer.from(raster(design)),
       );
   }
+});
+
+test("Both gender presets survive live links, metadata and exports in every style", async () => {
+  for (const style of styleIds)
+    for (const gender of genders) {
+      const input = {
+        style,
+        seed: "Taylor",
+        traits: { gender },
+        shape: "rounded",
+      };
+      const json = await fetch(base + avatarPath(input, "json")).then(
+        (response) => response.json(),
+      );
+      assert.deepEqual(json.settings.traits, input.traits);
+      assert.equal(json.playground, playPath(input));
+      assert.equal(json.showcase, showcasePath(input));
+      assert.equal(
+        await fetch(base + json.svg).then((response) => response.text()),
+        createAvatar(input),
+      );
+    }
 });

@@ -2,23 +2,32 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getStyle, playPath } from "@/lib/generate";
+import { getStyle, playPath, type Gender } from "@/lib/generate";
+import { galleryPath, stylesPath } from "@/lib/gallery";
+import { GenderSwitch } from "./avatar-controls";
 import { Graphic, Site, Snippets, Seed, examples } from "./site";
 
 export default function Details({
   id,
   initial,
+  initialGender,
 }: {
   id: string;
   initial: string;
+  initialGender: Gender | "";
 }) {
   const s = getStyle(id);
   const [name, set] = useState(initial);
-  const options = { style: id, seed: name.trim() || "Nora" };
+  const [gender, setGender] = useState(initialGender);
+  const options = {
+    style: id,
+    seed: name.trim() || "Nora",
+    traits: gender ? { gender } : undefined,
+  };
   return (
     <Site settings={options}>
       <div className="wide inner-page gallery">
-        <Link href="/styles" className="textlink">
+        <Link href={stylesPath(options.seed, gender)} className="textlink">
           <ArrowLeft size={17} />
           All styles
         </Link>
@@ -33,6 +42,15 @@ export default function Details({
           <a href="/license.txt">{s.license}</a>
           {s.animated ? " · Animated" : ""}
         </p>
+        <div className="variation-filters">
+          <GenderSwitch value={gender} onChange={setGender} />
+          <Link
+            className="textlink"
+            href={galleryPath(options.seed, gender, id)}
+          >
+            See in Gallery <ArrowRight size={16} />
+          </Link>
+        </div>
         <div className="variations">
           {examples.slice(0, 16).map((seed) => (
             <button
@@ -40,7 +58,7 @@ export default function Details({
               onClick={() => set(seed)}
               aria-pressed={seed === name}
             >
-              <Graphic options={{ style: id, seed }} />
+              <Graphic options={{ ...options, seed }} />
               {seed}
             </button>
           ))}

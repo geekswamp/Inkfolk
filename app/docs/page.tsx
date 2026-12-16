@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronDown, Download } from "lucide-react";
-import { StyleSwitch } from "@/components/avatar-controls";
+import { GenderSwitch, StyleSwitch } from "@/components/avatar-controls";
+import { archive, packageName, packageUrl, version } from "@/lib/package-info";
 import {
   CopyButton,
   Graphic,
@@ -12,13 +13,13 @@ import {
   Snippets,
   useOrigin,
 } from "@/components/site";
-import { avatarPath, playPath } from "@/lib/generate";
+import { avatarPath, playPath, styleIds, type Gender } from "@/lib/generate";
 import css from "./docs.module.css";
 
 const chapters = [
   ["start", "Quick start"],
   ["api", "HTTP API"],
-  ["javascript", "JavaScript"],
+  ["javascript", "npm & React"],
   ["mcp", "MCP server"],
   ["credits", "Licenses"],
 ];
@@ -27,7 +28,7 @@ const fields = [
   ["size", "16 to 2048 pixels. Defaults to 512."],
   [
     "gender",
-    "feminine or masculine. Leave it out for any. Same name and gender, same face.",
+    "feminine or masculine in every style. Omit it for the full range. A hairstyle you select takes precedence.",
   ],
   ["shape", "circle (default), rounded or square"],
   ["background", "A hex color such as %23FFDE8A, or transparent."],
@@ -37,15 +38,25 @@ const fields = [
   ["motion", "Set to false for a still SVG. PNGs are always still."],
   ["download", "Set to 1 to save the file."],
 ];
-const jsExample = `import { createAvatar } from "@oddfolk/avatars";
+const jsExample = `import { createAvatar, createAvatarDataUri } from "${packageName}";
 
-const svg = createAvatar({
-  style: "folk",
-  seed: "Nora",
-  traits: { glasses: "round" }
-});
+const portrait = {
+  style: "studio",
+  seed: "user-42",
+  traits: { gender: "feminine", glasses: "round" }
+};
 
-const src = "data:image/svg+xml," + encodeURIComponent(svg);`;
+const svg = createAvatar(portrait);
+const src = createAvatarDataUri(portrait);`;
+const reactExample = `import { Avatar } from "${packageName}/react";
+
+export function Member() {
+  return (
+    <Avatar variant="clay" seed="user-17" size={64}
+      traits={{ gender: "masculine", eyes: "happy" }}
+      alt="Kai" />
+  );
+}`;
 
 function Contents() {
   const [current, setCurrent] = useState("start");
@@ -117,7 +128,12 @@ export default function Guide() {
   const origin = useOrigin();
   const [name, setName] = useState("Nora");
   const [style, setStyle] = useState("folk");
-  const settings = { style, seed: name.trim() || "Nora" };
+  const [gender, setGender] = useState<Gender | "">("");
+  const settings = {
+    style,
+    seed: name.trim() || "Nora",
+    traits: gender ? { gender } : undefined,
+  };
   const url = origin + avatarPath(settings);
   return (
     <Site settings={settings}>
@@ -134,6 +150,7 @@ export default function Guide() {
               <Graphic options={settings} alt={settings.seed + " avatar"} />
               <Seed value={name} set={setName} />
               <StyleSwitch options={settings} onChange={setStyle} />
+              <GenderSwitch value={gender} onChange={setGender} />
             </div>
             <Snippets options={settings} />
             <div className={css.actions}>
@@ -152,7 +169,7 @@ export default function Guide() {
               <code>
                 /api/v1/{"{style}"}/{"{format}"}
               </code>
-              . Choose <code>folk</code> or <code>ink</code>, then{" "}
+              . Choose a style from <code>{styleIds.join(", ")}</code>. Use{" "}
               <code>svg</code> or <code>png</code> for an image, or{" "}
               <code>json</code> for settings and links.
             </p>
@@ -189,24 +206,32 @@ export default function Guide() {
             </p>
           </section>
           <section id="javascript">
-            <h2>JavaScript library</h2>
+            <h2>npm package</h2>
             <p>
-              Download the package and install it in your project. It includes
-              TypeScript declarations and renders SVGs offline.
+              Install <a href={packageUrl}>{packageName}</a> from npm or
+              download the archive for offline use. The package includes
+              TypeScript declarations, ES modules and CommonJS. The SVG renderer
+              has no runtime dependencies.
             </p>
-            <a
-              className="act secondary"
-              href="/oddfolk-avatars-1.0.0.tgz"
-              download
-            >
-              <Download size={16} /> Download package
+            <Code value={`npm install ${packageName}`} />
+            <a className="act secondary" href={"/" + archive} download>
+              <Download size={16} /> Download v{version}
             </a>
-            <Code value="npm install ./oddfolk-avatars-1.0.0.tgz" />
+            <Code value={`npm install ./${archive}`} />
+            <h3>JavaScript</h3>
             <Code value={jsExample} />
             <p>
-              Set style options in <code>traits</code>. To display the result in
-              React, use <code>{'<img src={src} alt="Profile" />'}</code>.
+              Use <code>traits.gender</code> to guide automatic choices. Inkfolk
+              never tries to infer gender from a name. Read{" "}
+              <code>getStyle(style).options</code> for the available traits.
             </p>
+            <h3>React</h3>
+            <p>
+              With React 18 or later, use <code>variant</code> for the portrait
+              style. The component renders an image on the server or in the
+              browser.
+            </p>
+            <Code value={reactExample} />
           </section>
           <section id="mcp">
             <h2>MCP server</h2>
@@ -239,8 +264,8 @@ export default function Guide() {
           <section id="credits">
             <h2>Licenses</h2>
             <p>
-              Folks and Ink are original Inkfolk artwork under the{" "}
-              <a href="/license.txt">MIT license</a>. Keep the license with
+              All {styleIds.length} portrait styles are Inkfolk artwork under
+              the <a href="/license.txt">MIT license</a>. Keep the license with
               redistributed copies.
             </p>
           </section>

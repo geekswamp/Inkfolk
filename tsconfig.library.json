@@ -7,8 +7,11 @@
     "skipLibCheck": true,
     "declaration": true,
     "rewriteRelativeImportExtensions": true,
-    "outDir": "dist/kit",
+    "outDir": "packages/avatars/dist",
     "rootDir": "lib"
   },
-  "include": ["lib/generate.ts"]
+  "include": [
+    "lib/generate.ts",
+    "lib/react.ts"
+  ]
 }

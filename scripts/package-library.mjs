@@ -1,59 +1,43 @@
-import { cpSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
+// npm pack and npm publish both run this from packages/avatars.
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
-const root = "dist/kit";
-for (const file of readdirSync(root).filter(
-  (name) => name.endsWith(".js") || name.endsWith(".ts"),
-)) {
-  const path = root + "/" + file;
-  writeFileSync(
-    path,
-    readFileSync(path, "utf8")
-      .replaceAll('.ts"', '.js"'),
+import {
+  copyFileSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const pkg = join(root, "packages/avatars");
+const dist = join(pkg, "dist");
+const compiler = join(root, "node_modules/typescript/bin/tsc");
+
+function compile(directory, ...args) {
+  execFileSync(
+    process.execPath,
+    [compiler, "-p", "tsconfig.library.json", "--outDir", directory, ...args],
+    { cwd: root, stdio: "inherit" },
   );
+  // TypeScript rewrites imports in JS but keeps .ts paths in declarations.
+  for (const entry of readdirSync(directory).filter((name) =>
+    name.endsWith(".d.ts"),
+  )) {
+    const path = join(directory, entry);
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll('.ts"', '.js"'));
+  }
 }
-for (const file of ["LICENSE"]) cpSync(file, root + "/" + file);
-writeFileSync(
-  root + "/package.json",
-  JSON.stringify(
-    {
-      name: "@oddfolk/avatars",
-      version: "1.0.0",
-      license: "MIT",
-      type: "module",
-      main: "./generate.js",
-      types: "./generate.d.ts",
-      sideEffects: false,
-    },
-    null,
-    2,
-  ),
-);
-writeFileSync(
-  root + "/README.md",
-  `# Inkfolk
 
-Generate SVG avatars offline in a browser or Node.js with no runtime dependencies.
-
-\`\`\`js
-import { createAvatar, styles } from "@oddfolk/avatars";
-const svg = createAvatar({style:"folk",seed:"Nora",traits:{hair:"waves"}});
-\`\`\`
-
-Inspect \`styles\` for allowed options. Use a stable seed per user.
-MIT licensed. Keep LICENSE with redistributions.
-`,
+rmSync(dist, { recursive: true, force: true });
+compile(dist);
+compile(
+  join(dist, "cjs"),
+  "--module",
+  "CommonJS",
+  "--moduleResolution",
+  "node",
 );
-execFileSync(
-  "npm",
-  [
-    "pack",
-    "--cache",
-    resolve("dist/npm-cache"),
-    "--loglevel=error",
-    "--ignore-scripts",
-    "--pack-destination",
-    resolve("public"),
-  ],
-  { cwd: root, stdio: "inherit" },
-);
+writeFileSync(join(dist, "cjs/package.json"), '{"type":"commonjs"}\n');
+copyFileSync(join(root, "LICENSE"), join(pkg, "LICENSE"));

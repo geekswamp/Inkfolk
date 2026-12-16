@@ -73,8 +73,8 @@ export function Connect({ origin, copy, design }: Props) {
         Connect MCP
       </h2>
       <p>
-        Generate Folks and Ink avatars from any name. Keep this server running
-        while you use the tools.
+        Generate Inkfolk avatars from any name. Keep this server running while
+        you use the tools.
       </p>
       <div className="segments">
         {Object.keys(examples).map((t) => (
@@ -120,8 +120,8 @@ export function Connect({ origin, copy, design }: Props) {
       <hr />
       <h3>Try your current design</h3>
       <p>
-        Copy a prompt to recreate this avatar in your assistant, or make a
-        team with <code>generate_avatar_set</code>.
+        Copy a prompt to recreate this avatar in your assistant, or make a team
+        with <code>generate_avatar_set</code>.
       </p>
       <button className="button" onClick={() => copy(prompt, "Prompt copied")}>
         <Copy />

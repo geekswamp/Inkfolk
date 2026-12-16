@@ -4,19 +4,14 @@
 
 # Inkfolk
 
-**242,049,024 unique faces, one for every name.**<br/>
-Free, open source avatars for your apps.
+**Six portrait styles for every name or ID.**<br/>
+Create consistent SVG and PNG avatars for your apps.
 
 **[Try it live → ink-folk.vercel.app](https://ink-folk.vercel.app)**
 
-<img src="docs/media/faces/nora.svg" width="64" alt="" />
-<img src="docs/media/faces/kai.svg" width="64" alt="" />
-<img src="docs/media/faces/amir.svg" width="64" alt="" />
-<img src="docs/media/faces/cleo.svg" width="64" alt="" />
-<img src="docs/media/faces/sam.svg" width="64" alt="" />
-<img src="docs/media/faces/priya.svg" width="64" alt="" />
-<img src="docs/media/faces/leo.svg" width="64" alt="" />
-<img src="docs/media/faces/yuki.svg" width="64" alt="" />
+<img src="docs/media/portraits.svg" width="720" alt="The same seed with feminine and masculine presets in Folks, Ink, Studio, Clay, Doodle and Pop" />
+
+<sub>Folks · Ink · Studio · Clay · Doodle · Pop</sub>
 
 <br/><br/>
 
@@ -30,10 +25,12 @@ Free, open source avatars for your apps.
 
 ## Why Inkfolk
 
-- **Same name, same face.** A name or ID always gives the same avatar. Nothing to store.
-- **Two hand-drawn styles.** **Folks** are color portraits. **Ink** are black ink portraits on colored paper.
+- **Same settings, same face.** Generate a portrait from a stable ID without storing an image.
+- **Six styles.** Try colorful Folks, monochrome Ink, fashion portraits in Studio, sculpted Clay, loose Doodle drawings and halftone Pop prints.
 - **One renderer everywhere.** The site, the HTTP API, the JS library and the MCP server all draw the same face.
-- **Fully local.** No external services, no tracking. MIT licensed.
+- **Offline npm package.** Generate SVGs in the browser or Node.js. React support is optional.
+
+The homepage estimates 665,638,656 combinations from the available traits, colors and drawing variations. Some combinations look alike. Select the number to see the breakdown. Gender filters automatic choices and adds no multiplier.
 
 ## Quick start
 
@@ -48,11 +45,11 @@ Open http://localhost:3000 and type a name, or skip setup and use [ink-folk.verc
 
 | Page | What it does |
 | --- | --- |
-| `/` | Type a name, see its face |
-| `/gallery` | Browse variations of a name |
+| `/` | Try a name and compare all six styles |
+| `/gallery` | Filter by name, style and gender |
 | `/playground` | Tweak hair, glasses, colors, motion and export |
-| `/showcase` | Avatars in real UI: chat, dashboards, profiles, teams |
-| `/styles` | Both styles, their options and license |
+| `/showcase` | Try your avatar in a profile, team list, chat and task list at different sizes |
+| `/styles` | Compare styles and explore their options and license |
 | `/docs` | API parameters, code samples and MCP setup |
 
 ## Use it in HTML
@@ -61,7 +58,7 @@ Open http://localhost:3000 and type a name, or skip setup and use [ink-folk.verc
 <img src="https://ink-folk.vercel.app/api/v1/folk/svg?seed=Nora" width="64" height="64" alt="Nora" />
 ```
 
-<img src="https://ink-folk.vercel.app/api/v1/folk/svg?seed=Nora" width="48" alt="Nora" /> <img src="https://ink-folk.vercel.app/api/v1/ink/svg?seed=Nora" width="48" alt="Nora in Ink" /> ← that line, live, for `Nora` in both styles.
+<img src="https://ink-folk.vercel.app/api/v1/folk/svg?seed=Nora" width="48" alt="Nora" /> <img src="https://ink-folk.vercel.app/api/v1/ink/svg?seed=Nora" width="48" alt="Nora in Ink" /> ← `Nora` in Folks and Ink.
 
 ```
 /api/v1/{style}/{format}?seed=...
@@ -69,41 +66,64 @@ Open http://localhost:3000 and type a name, or skip setup and use [ink-folk.verc
 
 | Param | Values |
 | --- | --- |
-| `style` | `folk`, `ink` |
+| `style` | `folk`, `ink`, `studio`, `clay`, `doodle`, `pop` |
 | `format` | `svg`, `png`, `json` |
-| `seed` | any name or ID |
+| `seed` | a name or ID of 1–128 characters |
 | `gender` | `feminine`, `masculine` (leave out for any) |
 | `shape` | `circle`, `rounded`, `square` |
 | traits | for example `hair=bun`, `glasses=round` (full list at `/api/styles`) |
 
 SVGs can animate and respect reduced motion. Add `download=1` to download the file.
 
-Faces are frozen per version: a name that gives a face today gives the same face forever on `/api/v1`. A test (`tests/faces.test.mjs`) checks this on every change.
+Every style supports the same optional gender preset. Use `?seed=user-42&gender=feminine` or `?seed=user-42&gender=masculine`. Omit gender to allow the full range of automatic choices. Inkfolk never infers gender from a name. A manually selected hairstyle takes precedence.
 
-> Tip: use an opaque ID (like a user ID) as the seed instead of an email address.
+Use an opaque user ID for public URLs. The v1 regression tests check previously generated portraits for unexpected changes.
 
-## Use it in JavaScript
+## npm package
+
+Install [inkfolk from npm](https://www.npmjs.com/package/inkfolk) in your project.
 
 ```sh
-npm run library   # builds public/oddfolk-avatars-1.0.0.tgz
+npm install inkfolk
 ```
 
 ```js
-import { createAvatar } from "@oddfolk/avatars";
+import { createAvatar, createAvatarDataUri } from "inkfolk";
 
-const svg = createAvatar({ style: "folk", seed: "Nora", traits: { glasses: "round" } });
+const options = {
+  style: "studio",
+  seed: "team-3",
+  traits: { gender: "masculine", glasses: "round" }
+};
+const svg = createAvatar(options);
+const src = createAvatarDataUri(options);
 ```
+
+With React 18 or later, import the optional component.
+
+```tsx
+import { Avatar } from "inkfolk/react";
+
+export function Profile() {
+  return (
+    <Avatar variant="clay" seed="team-3" size={64} alt="Profile"
+      traits={{ gender: "feminine", eyes: "happy" }} />
+  );
+}
+```
+
+See the [package guide](packages/avatars/README.md) for CommonJS, TypeScript and trait options.
 
 ## Use it from your AI assistant (MCP)
 
-Point your client at the hosted endpoint (or your own copy):
+Connect your client to the hosted endpoint or your own deployment.
 
 ```toml
 [mcp_servers.inkfolk]
 url = "https://ink-folk.vercel.app/api/mcp"
 ```
 
-Or run it over stdio, without the web app:
+You can also run the MCP server locally over stdio.
 
 ```json
 {
@@ -121,7 +141,7 @@ Or run it over stdio, without the web app:
 | `generate_avatar` | Returns one SVG or PNG |
 | `generate_avatar_set` | Returns up to 12 SVGs at once |
 
-> The `/api/mcp` endpoint has no auth. Add rate limiting before you expose it publicly.
+> The `/api/mcp` endpoint has no auth. Each IP address gets 60 calls a minute per server instance, then a 429 response. Add a firewall rule for a stricter shared limit.
 
 ## Development
 
@@ -132,10 +152,10 @@ npm test
 npm run build
 ```
 
-The artwork lives in `lib/illustrations.ts`, and rendering starts in `lib/generate.ts`. Run `npm run library` after changing the renderer.
+The style registry in `lib/styles.ts` connects the drawings in `lib/illustrations.ts`, `lib/studio.ts`, `lib/clay.ts` and `lib/doodle.ts` to the generator in `lib/generate.ts`. Use `npm run library` to build a local npm archive in `public/`. The build and test scripts both refresh it. To run the HTTP tests, start the production server on port 3217 and run `node --test tests/live.mjs`.
 
 ## License
 
-MIT. Folks and Ink are original Inkfolk artwork. See [LICENSE](LICENSE).
+All six styles are Inkfolk artwork under the MIT license. See [LICENSE](LICENSE).
 
 <div align="center"><sub>If Inkfolk made you smile, a ⭐ helps a lot.</sub></div>

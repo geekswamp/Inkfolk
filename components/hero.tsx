@@ -1,18 +1,30 @@
 "use client";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Search } from "lucide-react";
 import { Graphic } from "./site";
 import Stars from "./stars";
-import { examples } from "@/lib/gallery";
-import { faceCount } from "@/lib/illustrations";
-import { playPath, type Settings } from "@/lib/generate";
+import { examples, stylesPath } from "@/lib/gallery";
+import { GenderSwitch } from "./avatar-controls";
+import { McpMark, Modal } from "./ui";
+import { packageName } from "@/lib/package-info";
+import {
+  playPath,
+  styles,
+  combinationCount as TOTAL,
+  type Settings,
+  type Gender,
+} from "@/lib/generate";
 
 const COLUMNS = 14;
 const ROWS = 14;
 const columns: Settings[][] = Array.from({ length: COLUMNS }, (_, c) =>
   Array.from({ length: ROWS }, (_, r) => ({
-    style: (c + r) % 2 ? "ink" : "folk",
+    style:
+      styles[
+        (c * 5 + r + Math.floor(c / 4) * 2 + Math.floor(r / 3) * 2) %
+          styles.length
+      ].id,
     seed: examples[(c * ROWS + r) % examples.length] + " " + c,
     shape: "square",
     motion: false,
@@ -92,7 +104,6 @@ const Wall = memo(function Wall() {
   );
 });
 
-const TOTAL = faceCount();
 function Count() {
   const [value, setValue] = useState(0);
   useEffect(() => {
@@ -118,6 +129,35 @@ function Count() {
   );
 }
 
+const installCommand = `npm install ${packageName}`;
+function Install() {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(""), 1700);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(installCommand);
+      setStatus("Copied");
+    } catch {
+      setStatus("Copy failed");
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      title={status || "Copy command"}
+      aria-label={status || `Copy ${installCommand}`}
+    >
+      <code>{installCommand}</code>
+      {status === "Copied" ? <Check size={14} /> : <Copy size={14} />}
+    </button>
+  );
+}
+
 export default function Hero({
   name,
   setName,
@@ -125,32 +165,78 @@ export default function Hero({
 }: {
   name: string;
   setName: (value: string) => void;
-  onGo: () => void;
+  onGo: (gender: Gender | "") => void;
 }) {
   const seed = name.trim();
+  const [gender, setGender] = useState<Gender | "">("");
+  const traits = gender ? { gender } : undefined;
+  const [showCount, setShowCount] = useState(false);
   return (
     <section className={"hero" + (seed ? " typing" : "")}>
+      {showCount && (
+        <Modal
+          title="Trait combinations"
+          close={() => setShowCount(false)}
+          variant="site-modal trait-counts"
+        >
+          <h2>Trait combinations</h2>
+          <p>
+            We multiply each style’s traits, built-in colors and details such as
+            freckles. Some combinations look alike.
+          </p>
+          {styles.map(({ id, name, combinations }) => (
+            <Link key={id} href={stylesPath(seed || "Nora", gender, id)}>
+              <Graphic
+                options={{
+                  style: id,
+                  seed: seed || "Nora",
+                  traits,
+                  motion: false,
+                }}
+              />
+              {name}
+              <span>{combinations.toLocaleString("en-US")}</span>
+            </Link>
+          ))}
+          <div>
+            Total estimate <span>{TOTAL.toLocaleString("en-US")}</span>
+          </div>
+          <p>
+            Gender filters the available choices. Custom colors, rotation and
+            image size are excluded.
+          </p>
+        </Modal>
+      )}
       <Wall />
       <div className="hero-veil" />
       <div className="hero-center">
         <span className="hero-logo" />
         <h1>Inkfolk</h1>
         <p>
-          <Count /> estimated trait combinations.{" "}
-          <span>Free avatars for your apps.</span>
+          <button
+            type="button"
+            className="combination-link"
+            onClick={() => setShowCount(true)}
+            aria-haspopup="dialog"
+            aria-label="How we count trait combinations"
+          >
+            <Count />
+          </button>{" "}
+          estimated trait combinations.{" "}
+          <span>{styles.length} free portrait styles.</span>
         </p>
         <form
           className="hero-search"
           onSubmit={(e) => {
             e.preventDefault();
-            onGo();
+            onGo(seed ? gender : "");
           }}
         >
           <Search size={19} />
           <input
             placeholder="Type your name…"
             value={name}
-            maxLength={120}
+            maxLength={128}
             onChange={(e) => setName(e.target.value)}
             aria-label="Type your name"
           />
@@ -171,28 +257,39 @@ export default function Hero({
               </Link>
             ))}
           </nav>
+          <div className="hero-dev" inert={!!seed}>
+            <Install />
+            <Link href="/docs#mcp">
+              <McpMark size={15} />
+              MCP server
+            </Link>
+          </div>
           <div className="hero-stars" inert={!!seed}>
             <Stars />
           </div>
           <div className="hero-reveal" aria-live="polite">
+            {seed && <GenderSwitch value={gender} onChange={setGender} />}
             {seed &&
-              (["folk", "ink"] as const).map((style, i) => (
+              styles.map(({ id: style, name: styleName }, i) => (
                 <Link
                   key={style}
                   className="hero-card"
-                  style={{ animationDelay: i * 70 + "ms" }}
-                  href={playPath({ style, seed })}
-                  aria-label={`Open the ${style === "folk" ? "Folks" : "Ink"} avatar for ${seed} in Playground`}
+                  style={{ animationDelay: i * 32 + "ms" }}
+                  href={playPath({ style, seed, traits })}
+                  aria-label={`Open the ${styleName} avatar for ${seed} in Playground`}
                 >
                   <span className="hero-card-face">
                     <Graphic
-                      options={{ style, seed, shape: "square", motion: false }}
+                      options={{
+                        style,
+                        seed,
+                        shape: "square",
+                        motion: false,
+                        traits,
+                      }}
                     />
                   </span>
-                  <small>
-                    {style === "folk" ? "Folks" : "Ink"}{" "}
-                    <ArrowRight size={13} />
-                  </small>
+                  <small>{styleName}</small>
                 </Link>
               ))}
           </div>

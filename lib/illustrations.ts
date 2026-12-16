@@ -59,10 +59,10 @@ export function dice(seed: string) {
     return ((n ^ (n >>> 16)) >>> 0) % max;
   };
 }
-type Dice = ReturnType<typeof dice>;
-const p = (d: string, c = "none", s = 0, ink = black) =>
+export type Dice = ReturnType<typeof dice>;
+export const p = (d: string, c = "none", s = 0, ink = black) =>
   `<path d="${d}" fill="${c}" stroke="${ink}" stroke-width="${s}"/>`;
-const rect = (
+export const rect = (
   x: number,
   y: number,
   w: number,
@@ -73,7 +73,7 @@ const rect = (
   ink = black,
 ) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${ink}" stroke-width="${s}"/>`;
-const oval = (
+export const oval = (
   x: number,
   y: number,
   w: number,
@@ -83,21 +83,31 @@ const oval = (
   ink = black,
 ) =>
   `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}" stroke="${ink}" stroke-width="${s}"/>`;
-const dot = (x: number, y: number, r: number, c: string, s = 0, ink = black) =>
-  oval(x, y, r, r, c, s, ink);
-const g = (t: string, art: string) => `<g transform="${t}">${art}</g>`;
-const reflect = (art: string) => art + g("translate(160 0) scale(-1 1)", art);
-const glint = (x: number, y: number, s: number, c = cream) =>
+export const dot = (
+  x: number,
+  y: number,
+  r: number,
+  c: string,
+  s = 0,
+  ink = black,
+) => oval(x, y, r, r, c, s, ink);
+export const g = (t: string, art: string) => `<g transform="${t}">${art}</g>`;
+export const reflect = (art: string) =>
+  art + g("translate(160 0) scale(-1 1)", art);
+export const glint = (x: number, y: number, s: number, c = cream) =>
   g(
     `translate(${x} ${y}) scale(${s})`,
     p("M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9", c),
   );
-const repeat = (n: number, f: (i: number) => string) =>
+export const repeat = (n: number, f: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => f(i)).join("");
-const blink = (content: string) => `<g class="of-blink">${content}</g>`;
+export const blink = (content: string) => `<g class="of-blink">${content}</g>`;
+
+export const genders = ["feminine", "masculine"] as const;
+export type Gender = (typeof genders)[number];
 
 export const humanOptions = {
-  gender: ["feminine", "masculine"],
+  gender: genders,
   hair: [
     "waves",
     "curls",
@@ -117,11 +127,35 @@ export const humanOptions = {
   glasses: ["none", "round", "square", "shades"],
   mouth: ["smile", "grin", "calm", "laugh", "smirk", "wow"],
   extra: ["none", "headphones", "flower", "sparkle"],
-};
-const pick = (roll: Dice, t: Traits, key: string, choices: string[]) =>
-  t[key] ?? choices[roll(key, choices.length)];
+} as const;
+export const pick = (
+  roll: Dice,
+  t: Traits,
+  key: string,
+  choices: readonly string[],
+) => t[key] ?? choices[roll(key, choices.length)];
+// Each preset changes only auto choices. Explicit traits always win.
+export function pickHair<H extends string>(
+  roll: Dice,
+  t: Traits,
+  options: readonly H[],
+  preset: Record<Gender, readonly NoInfer<H>[]>,
+) {
+  const choices =
+    t.gender === "feminine" || t.gender === "masculine"
+      ? preset[t.gender]
+      : options;
+  return pick(roll, t, "hair", choices);
+}
+
+const supportsBeard = (hair: string) =>
+  !["scarf", "bun", "long", "bob", "ponytail"].includes(hair);
+
 // Gender narrows what "auto" can pick. Leaving it out keeps every face as before.
-const byGender: Record<string, { hair: string[]; extra: string[] }> = {
+const byGender: Record<
+  string,
+  { hair: readonly string[]; extra: readonly string[] }
+> = {
   feminine: {
     hair: ["waves", "bob", "bun", "long", "coils", "scarf", "ponytail", "afro"],
     extra: humanOptions.extra,
@@ -400,7 +434,7 @@ export function portrait(roll: Dice, t: Traits, ink = false) {
     (t.gender === "masculine"
       ? roll("beard", 2) === 0
       : roll("beard", 4) === 0) &&
-    !["scarf", "bun", "long", "bob", "ponytail"].includes(hair)
+    supportsBeard(hair)
       ? p(
           "M44 81Q52 107 66 102L69 111Q79 116 96 109L98 103Q112 107 118 80Q120 126 85 126Q46 126 44 81Z",
           h,
@@ -463,205 +497,23 @@ export function portrait(roll: Dice, t: Traits, ink = false) {
   );
 }
 
-// Theoretical combinations of selected traits and palette slots. Some overlap visually.
-export function faceCount() {
-  const o = humanOptions;
-  const folk =
-    o.hair.length *
-    o.glasses.length *
-    o.mouth.length *
-    o.extra.length *
-    skins.length *
-    hairs.length *
-    accents.length *
-    paper.length *
-    3 * // shirt pattern
-    2 * // freckles
-    2 * // earrings
-    2; // beard
-  const ink =
-    o.hair.length *
-    o.glasses.length *
-    o.mouth.length *
-    o.extra.length *
-    2 *
-    paper.length *
-    3 *
-    2 *
-    2 *
-    2;
-  return folk + ink;
-}
-
-export const robotOptions = {
-  eyes: ["dots", "visor", "sleep", "one", "scope"],
-  antenna: ["ball", "pair", "bolt", "none"],
+// A striped shirt and a plain one are the two outcomes of the pattern roll.
+// Beard variants only exist for compatible cuts. Gender just narrows the pool.
+const hairAndBeard =
+  humanOptions.hair.length + humanOptions.hair.filter(supportsBeard).length;
+const portraitDetails = {
+  hair: hairAndBeard,
+  shirtPattern: 2,
+  freckles: 2,
+  earrings: 2,
 };
-export function robot(r: Dice, t: Traits) {
-  const shell = accents[r("paint", 7)],
-    light = ["#89fcff", "#ffd865", "#a3ffa6", "#ffa4bf"][r("led", 4)];
-  const eye = pick(r, t, "eyes", robotOptions.eyes),
-    antenna = pick(r, t, "antenna", robotOptions.antenna);
-  const joint =
-    rect(55, 97, 50, 45, black, 9) +
-    rect(34, 127, 92, 48, shell, 21, 3) +
-    rect(62, 140, 36, 13, cream, 3, 2) +
-    repeat(3, (i) => dot(71 + i * 9, 146, 2.5, black));
-  const top = (
-    {
-      ball:
-        p("M80 51V23", "none", 5) +
-        dot(80, 23, 9, light, 3) +
-        dot(78, 20, 3, white),
-      pair: reflect(p("M54 52L43 30", "none", 4) + dot(42, 26, 7, shell, 3)),
-      bolt: p("M73 52L77 35H69L81 12H94L84 30H95L85 52Z", "#ffcd44", 3),
-      none: "",
-    } as Traits
-  )[antenna];
-  const shape = r("shape", 4);
-  const ears = reflect(
-    rect(13, 65, 24, 38, cream, 9, 3) + rect(18, 74, 6, 20, black, 3),
-  );
-  const head =
-    rect(24, 40, 112, 84, shell, [16, 30, 40, 8][shape], 3) +
-    p("M39 57q2-7 12-7", "none", 3, white) +
-    rect(34, 61, 92, 53, black, [12, 20, 25, 10][shape], 2);
-  const glow = (
-    {
-      dots: reflect(oval(59, 84, 7, 10, light)),
-      visor:
-        rect(45, 76, 70, 13, light, 5) +
-        repeat(8, (i) => rect(50 + i * 8, 76, 2, 13, black)),
-      sleep: reflect(p("M48 84q10-14 21 0", "none", 5, light)),
-      one:
-        dot(80, 83, 16, white) + dot(82, 83, 11, light) + dot(84, 82, 6, black),
-      scope: reflect(dot(59, 84, 13, "none", 4, light) + dot(59, 84, 6, light)),
-    } as Traits
-  )[eye];
-  return (
-    joint +
-    g(
-      `rotate(${r("slant", 17) - 8} 80 94)`,
-      top +
-        ears +
-        head +
-        blink(glow) +
-        reflect(rect(43, 96, 11, 4, "#ff8792", 2)) +
-        (eye === "one" ? "" : p("M74 99q6 6 12 0", "none", 3, white)),
-    )
-  );
-}
-
-export function pixel(r: Dice, t: Traits) {
-  const hair = hairs[r("hair", 8)],
-    skin = skins[r("skin", 7)],
-    shirt = accents[r("base", 8)];
-  const hat = t.hat ?? ["cap", "crown", "none", "headset"][r("hat", 4)];
-  const block = (x: number, y: number, w: number, h: number, c: string) =>
-    rect(x * 8, y * 8, w * 8, h * 8, c);
-  const mirror = (x: number, y: number, w: number, h: number, c: string) =>
-    reflect(block(x, y, w, h, c));
-  const head =
-    block(5, 5, 10, 10, black) +
-    block(4, 8, 12, 5, black) +
-    block(6, 15, 8, 1, black) +
-    block(7, 16, 6, 2, black) +
-    block(6, 6, 8, 9, skin) +
-    mirror(5, 9, 1, 3, skin) +
-    block(7, 15, 6, 1, skin) +
-    block(8, 16, 4, 2, skin);
-  const cap =
-    block(5, 4, 10, 1, black) +
-    block(6, 3, 8, 1, black) +
-    block(6, 4, 8, 2, shirt) +
-    block(5, 6, 13, 1, black) +
-    block(6, 6, 11, 1, shirt) +
-    block(11, 4, 1, 2, white);
-  const crown =
-    block(5, 3, 1, 3, "#e59003") +
-    block(6, 4, 8, 2, "#ffc529") +
-    block(14, 3, 1, 3, "#e59003") +
-    block(9, 2, 2, 3, "#ffd845") +
-    block(9, 4, 2, 1, "#e4523d");
-  return (
-    block(5, 17, 10, 4, black) +
-    block(4, 18, 12, 3, black) +
-    block(5, 18, 10, 2, shirt) +
-    block(6, 17, 8, 1, shirt) +
-    head +
-    block(5, 4, 10, 3, hair) +
-    block(6, 3, 7, 1, hair) +
-    block(7, 2, 4, 1, hair) +
-    block(5, 7, 2 + r("fringe", 4), 1, hair) +
-    (hat === "cap"
-      ? cap
-      : hat === "crown"
-        ? crown
-        : hat === "headset"
-          ? mirror(3, 8, 2, 5, black) +
-            mirror(3, 9, 1, 3, shirt) +
-            mirror(4, 5, 1, 4, black)
-          : "") +
-    mirror(7, 9, 2, 2, white) +
-    mirror(8, 9, 1, 2, black) +
-    mirror(6, 11, 2, 1, "#ff826a") +
-    block(9, 13, 3, 1, black) +
-    (r("mouth", 2) ? block(11, 12, 1, 1, black) : block(9, 14, 2, 1, "#ff7978"))
-  );
-}
-export const monsterOptions = {
-  ears: ["horns", "floppy", "round", "points"],
-  eyes: ["one", "two", "three"],
+export const folkVariations = {
+  ...portraitDetails,
+  skin: skins.length,
+  hairColor: hairs.length,
+  shirtColor: accents.length,
 };
-export function creature(r: Dice, t: Traits) {
-  const body = [
-      "#de69fa",
-      "#ff7849",
-      "#61d27e",
-      "#5269ff",
-      "#ffbd17",
-      "#ff76a1",
-      "#18c9ba",
-    ][r("paint", 7)],
-    accent = paper[r("accent", 8)];
-  const ears = pick(r, t, "ears", monsterOptions.ears);
-  const points = reflect(
-    (
-      {
-        horns: p("M46 59Q22 46 35 17Q47 34 68 37Z", cream, 3),
-        floppy: oval(38, 65, 23, 39, body, 3),
-        round: dot(42, 47, 23, body, 3) + dot(42, 47, 13, accent, 2),
-        points: p("M35 73L32 23Q54 28 72 49Z", body, 3),
-      } as Traits
-    )[ears],
-  );
-  const eyes = pick(r, t, "eyes", monsterOptions.eyes);
-  const count = ["one", "two", "three"].indexOf(eyes) + 1;
-  const radius = [28, 19, 14][count - 1];
-  const face = repeat(count, (i) => {
-    const x = 80 + (i - (count - 1) / 2) * (radius * 2 + 1),
-      y = 78 + (i % 2 ? 2 : -2);
-    return (
-      dot(x, y, radius, white, 2.6) +
-      dot(x + 3, y, radius * 0.54, black) +
-      dot(x + 5, y - 4, radius * 0.17, white)
-    );
-  });
-  const mouth = r("mouth", 2)
-    ? p("M65 109q14 6 31-1-1 18-16 18-13 0-15-17", black, 2) +
-      oval(81, 122, 8, 3, "#ff7984") +
-      p("M68 111l7 8 2-7", white)
-    : p("M70 110q11 10 21 0", "none", 4);
-  return g(
-    `rotate(${r("tilt", 17) - 8} 80 80)`,
-    points +
-      p("M21 168Q21 122 26 86C29 12 131 12 134 86Q139 125 139 168", body, 3) +
-      oval(80, 163, 39, 25, accent) +
-      blink(face) +
-      mouth +
-      reflect(oval(46, 103, 8, 4, "#ff9c9f")),
-  );
-}
+export const inkVariations = { ...portraitDetails, shirtColor: 2 };
 
 const schemes = [
   ["#ffe3c0", "#ff734b", "#fcbd33", "#e13c57", "#54256d", "#281d4e"],
@@ -839,6 +691,7 @@ export function initials(seed: string, bg: string) {
 // Screen-printed portraits. Ink dots are paths rather than a raster filter so
 // thumbnails and large exports use the same texture.
 export const printOptions = {
+  gender: genders,
   hair: [
     "spikes",
     "curl",
@@ -856,49 +709,61 @@ export const printOptions = {
   eyes: ["bright", "sleepy", "wink", "wide", "side"],
   glasses: ["round", "square", "none"],
   mouth: ["smile", "laugh", "calm", "smirk", "wow"],
+  texture: ["dots", "lines", "burst", "none"],
+  earrings: ["none", "studs", "hoops", "drops"],
+} as const;
+const palette = [
+  "#f95d36",
+  "#ffd03d",
+  "#284fa5",
+  "#8a5acb",
+  "#02aba4",
+  "#e24395",
+  "#21a86d",
+  "#69a5e0",
+];
+const paints = [
+  "#31221e",
+  "#603925",
+  "#2e2022",
+  "#301e19",
+  "#bc512b",
+  "#131e31",
+  "#915335",
+  "#895123",
+  "#372429",
+  "#f2cc67",
+  "#e3dbd0",
+  ...palette,
+];
+const printSkins = [
+  "#f1bb91",
+  "#8a4a2e",
+  "#ffd4b2",
+  "#f5c7a2",
+  "#613820",
+  "#d99161",
+  "#e4a375",
+  "#e89970",
+  "#ffe1c1",
+  "#995632",
+  "#f9d6bf",
+  "#8dd6bf",
+  "#c4afda",
+];
+export const printVariations = {
+  skin: printSkins.length,
+  hairColor: paints.length,
+  shirtColor: palette.length,
+  freckles: 2,
 };
 export function printed(r: Dice, t: Traits, key: string) {
-  const palette = [
-    "#f95d36",
-    "#ffd03d",
-    "#284fa5",
-    "#8a5acb",
-    "#02aba4",
-    "#e24395",
-    "#21a86d",
-    "#69a5e0",
-  ];
-  const paints = [
-    "#31221e",
-    "#603925",
-    "#2e2022",
-    "#301e19",
-    "#bc512b",
-    "#131e31",
-    "#915335",
-    "#895123",
-    "#372429",
-    "#f2cc67",
-    "#e3dbd0",
-    ...palette,
-  ];
-  const skin = [
-    "#f1bb91",
-    "#8a4a2e",
-    "#ffd4b2",
-    "#f5c7a2",
-    "#613820",
-    "#d99161",
-    "#e4a375",
-    "#e89970",
-    "#ffe1c1",
-    "#995632",
-    "#f9d6bf",
-    "#8dd6bf",
-    "#c4afda",
-  ][r("tone", 13)];
+  const skin = printSkins[r("tone", printSkins.length)];
   const dark = ["#8a4a2e", "#613820", "#995632"].includes(skin);
-  const hair = pick(r, t, "hair", printOptions.hair),
+  const hair = pickHair(r, t, printOptions.hair, {
+      feminine: ["bob", "bun", "fringe", "puff", "wave", "braids"],
+      masculine: ["spikes", "curl", "swoop", "short", "cap", "shaved"],
+    }),
     h = paints[r("haircolor", paints.length)];
   const accent = palette[r("accent", 8)],
     tee = palette[r("tee", 8)],
@@ -906,21 +771,38 @@ export function printed(r: Dice, t: Traits, key: string) {
   const shade = "#271a23";
   const seed = r("decoration", 4);
   const paperInk = palette[r("ink", 8)];
+  const texture =
+    t.texture ??
+    (r("texture", 2) ? "dots" : pick(r, t, "texture", printOptions.texture));
+  const x = [35, 43, 121, 114][seed],
+    y = 32 + r("y", 49);
+  const motif =
+    texture === "lines"
+      ? rect(0, 0, 1.8, 5, paperInk)
+      : dot(2.5, 2.5, 1.5, paperInk);
   const halftone =
-    `<defs><pattern id="${key}print" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(28)">${dot(2, 2, 1.25, paperInk)}</pattern></defs>` +
-    dot(
-      [76, 43, 121, 99][seed],
-      22 + r("y", 46),
-      35 + r("width", 19),
-      "url(#" + key + "print)",
-    );
+    texture === "none"
+      ? ""
+      : texture === "burst"
+        ? g(
+            `translate(${x} ${y})`,
+            repeat(14, (i) =>
+              g(
+                `rotate(${(i * 360) / 14})`,
+                p("M-2 -17L-6 -45H6L2 -17Z", paperInk),
+              ),
+            ),
+          )
+        : `<defs><pattern id="${key}print" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(28)">${motif}</pattern></defs>` +
+          dot(x, y, 35 + r("width", 19), "url(#" + key + "print)");
   const crew =
     oval(80, 166, 79, 33, accent) +
     oval(78, 169, 76, 34, tee) +
+    p("M55 137Q78 159 105 137", "none", 4, cream) +
     rect(68, 102, 24, 39, skin, 11) +
     p("M68 122q12 12 24 3v-16H68Z", dark ? "#562718" : "#24141928");
   const back: Traits = {
-    bob: rect(31, 26, 98, 108, h, 24),
+    bob: rect(29, 21, 102, 113, h, 36),
     braids: reflect(
       rect(33, 53, 17, 76, h, 9) +
         dot(41, 129, 12, h) +
@@ -930,8 +812,8 @@ export function printed(r: Dice, t: Traits, key: string) {
     bun: dot(85, 23, 20, h),
     puff: repeat(14, (i) =>
       dot(
-        80 + 41 * Math.cos(i * 0.45),
-        62 + 34 * Math.sin(i * 0.45),
+        Math.round(80 + 41 * Math.cos(i * 0.45)),
+        Math.round(62 + 34 * Math.sin(i * 0.45)),
         17 + r("puff" + i, 8),
         h,
       ),
@@ -947,7 +829,7 @@ export function printed(r: Dice, t: Traits, key: string) {
     curl: repeat(10, (i) =>
       dot(
         40 + (80 * i) / 9,
-        60 - 30 * Math.sin(i * 0.35) + r("wav" + i, 7),
+        Math.round(60 - 30 * Math.sin(i * 0.35)) + r("wav" + i, 7),
         9 + r("rad" + i, 4),
         h,
       ),
@@ -964,14 +846,21 @@ export function printed(r: Dice, t: Traits, key: string) {
       h,
     ),
     puff: repeat(9, (i) =>
-      dot(39 + 10 * i, 51 - 16 * Math.sin(i * 0.4), 12 + r("p" + i, 7), h),
+      dot(
+        39 + 10 * i,
+        Math.round(51 - 16 * Math.sin(i * 0.4)),
+        12 + r("p" + i, 7),
+        h,
+      ),
     ),
     cap:
       dot(80, 18, 7, cap) +
       p("M32 64Q37 17 79 17Q121 18 128 63Q81 52 32 64Z", cap) +
       p("M32 64Q47 49 108 55Q150 60 130 64Q77 58 32 64", shade) +
       p("M75 36l5-9 6 9-6 8Z", cream),
-    shaved: p("M38 65Q38 27 80 27Q122 27 122 65Q102 34 57 47Z", h),
+    shaved:
+      p("M36 76Q32 22 80 22Q128 22 124 76L116 65Q115 45 80 47T44 65Z", h) +
+      p("M41 58L50 52M41 64L48 59", "none", 2.3, cream),
     wave: p(
       "M36 74C12 27 45 23 61 24Q78-2 100 18Q137 11 123 72L113 45Q94 61 74 46Q56 58 45 49Z",
       h,
@@ -1036,8 +925,24 @@ export function printed(r: Dice, t: Traits, key: string) {
       wow: oval(80, 107, 6, 7, shade) + oval(80, 110, 3, 2.6, "#ff785d"),
     } as Traits
   )[pick(r, t, "mouth", printOptions.mouth)];
-  const earring =
-    r("gold", 4) === 0 ? reflect(dot(38, 92, 3.2, "#ffd850", 1.5, shade)) : "";
+  const gems: Traits = {
+    none: "",
+    studs: dot(38, 92, 3.5, "#ffd850", 1.5, shade),
+    hoops: oval(37, 99, 7, 9, "none", 3.4, "#ffd233"),
+    drops: dot(38, 92, 3.1, shade) + glint(38, 102, 1.15, "#fff171"),
+  };
+  const jewelry =
+    t.earrings ??
+    (t.gender === "feminine"
+      ? pick(r, t, "earrings", printOptions.earrings)
+      : t.gender === "masculine"
+        ? r("gold", 4) === 0
+          ? "studs"
+          : "none"
+        : r("gold", 2)
+          ? pick(r, t, "earrings", printOptions.earrings)
+          : "none");
+  const earring = reflect(gems[jewelry]);
   const radius = 22 + r("shape", 21);
   return (
     halftone +

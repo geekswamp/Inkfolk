@@ -1,5 +1,6 @@
 import Home from "@/components/home";
 import { redirect } from "next/navigation";
+import { galleryPath } from "@/lib/gallery";
 
 export default async function Page({
   searchParams,
@@ -14,6 +15,11 @@ export default async function Page({
     redirect("/playground?" + params);
   }
   if (typeof query.seed === "string")
-    redirect("/gallery?name=" + encodeURIComponent(query.seed));
+    redirect(
+      galleryPath(
+        query.seed,
+        typeof query.gender === "string" ? query.gender : "",
+      ),
+    );
   return <Home />;
 }

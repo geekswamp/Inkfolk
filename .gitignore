@@ -3,6 +3,7 @@ node_modules
 public/art
 public/downloads
 packages/avatars/dist
+packages/avatars/LICENSE
 *.tsbuildinfo
 next-env.d.ts
 .env*.local
@@ -11,6 +12,7 @@ next-env.d.ts
 
 dist/
 public/oddfolk-avatars-*.tgz
+public/inkfolk-*.tgz
 
 # local QA pages
 public/qa-*.html
